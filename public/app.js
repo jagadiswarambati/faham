@@ -859,6 +859,7 @@ function showResult(data, { isSavedSample = false } = {}) {
     ${renderKeyTerms(data.key_terms, lang)}
     ${renderExtractedPreview(data.extracted_text_preview, lang)}
     ${renderSectionB(data, lang)}
+    ${renderAskBox(lang)}
     ${renderBottomActions(lang)}
   `;
 
@@ -871,6 +872,76 @@ function showResult(data, { isSavedSample = false } = {}) {
     const h = $("result-main-heading");
     if (h) h.focus();
   }, prefersReducedMotion() ? 0 : 350);
+}
+
+function renderAskBox(lang) {
+  return `
+    <section class="ask-box" aria-labelledby="ask-heading">
+      <h2 id="ask-heading" class="ask-heading">${esc(t(lang, "askTitle"))}</h2>
+      <form id="ask-form" class="ask-form">
+        <input id="ask-input" class="ask-input" type="text" maxlength="400"
+          aria-labelledby="ask-heading" placeholder="${esc(t(lang, "askPlaceholder"))}" />
+        <button id="ask-submit-btn" class="ask-btn" type="submit">${esc(t(lang, "askBtn"))}</button>
+      </form>
+      <div id="ask-answer" class="ask-answer" aria-live="polite" role="status"></div>
+    </section>`;
+}
+
+async function handleAskSubmit(e) {
+  e.preventDefault();
+  if (!lastResultData) return;
+  const lang = state.lang;
+  const input = $("ask-input");
+  const btn = $("ask-submit-btn");
+  const ansEl = $("ask-answer");
+  const question = (input?.value || "").trim();
+
+  if (!question) {
+    ansEl.textContent = t(lang, "askEmpty");
+    ansEl.className = "ask-answer error visible";
+    return;
+  }
+  if (btn.disabled) return;
+
+  btn.disabled = true;
+  ansEl.textContent = t(lang, "askLoading");
+  ansEl.className = "ask-answer visible";
+
+  try {
+    const res = await fetch("/api/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        question,
+        result: lastResultData,
+        language: lang,
+        level: state.level,
+      }),
+    });
+    let json = null;
+    try { json = await res.json(); } catch {}
+    if (!res.ok) {
+      const msg = res.status === 429
+        ? t(lang, "busy429")
+        : res.status >= 500
+          ? t(lang, "server5xx")
+          : (json?.error?.message || t(lang, "errorPrefix"));
+      ansEl.textContent = msg;
+      ansEl.className = "ask-answer error visible";
+    } else if (json?.answer) {
+      ansEl.textContent = json.answer;
+      ansEl.className = "ask-answer visible";
+      announceSR(json.answer);
+    } else {
+      ansEl.textContent = t(lang, "server5xx");
+      ansEl.className = "ask-answer error visible";
+    }
+  } catch {
+    ansEl.textContent = t(lang, "networkError");
+    ansEl.className = "ask-answer error visible";
+  } finally {
+    btn.disabled = false;
+  }
 }
 
 function bindResultActions() {
@@ -909,6 +980,8 @@ function bindResultActions() {
   $("send-family-btn")?.addEventListener("click", () => {
     if (lastResultData) shareWithFamily(lastResultData, state.lang);
   });
+
+  $("ask-form")?.addEventListener("submit", handleAskSubmit);
 
   $("start-over-btn")?.addEventListener("click", () => {
     hideResult();

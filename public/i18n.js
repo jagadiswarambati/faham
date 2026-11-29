@@ -122,6 +122,11 @@ export const LANGS = {
     sendToFamily: "Send to my family",
     explainedByFaham: "Explained by Faham",
     familyCopied: "Message copied! You can paste it into WhatsApp or SMS.",
+    askTitle: "Ask a question about this letter",
+    askPlaceholder: "For example: Can I pay in person?",
+    askBtn: "Ask",
+    askLoading: "Checking the letter…",
+    askEmpty: "Please type a question first.",
   },
   ms: {
     htmlLang: "ms",
@@ -238,6 +243,11 @@ export const LANGS = {
     sendToFamily: "Hantar kepada keluarga saya",
     explainedByFaham: "Diterangkan oleh Faham",
     familyCopied: "Mesej disalin! Anda boleh tampal dalam WhatsApp atau SMS.",
+    askTitle: "Tanya soalan tentang surat ini",
+    askPlaceholder: "Contoh: Bolehkah saya bayar di kaunter?",
+    askBtn: "Tanya",
+    askLoading: "Menyemak surat…",
+    askEmpty: "Sila taip soalan dahulu.",
   },
   zh: {
     htmlLang: "zh-Hans",
@@ -354,6 +364,11 @@ export const LANGS = {
     sendToFamily: "发给家人",
     explainedByFaham: "由 Faham 解读",
     familyCopied: "消息已复制！您可以粘贴到 WhatsApp 或短信中发送。",
+    askTitle: "关于这封信，您有什么问题？",
+    askPlaceholder: "例如：我可以去柜台付款吗？",
+    askBtn: "提问",
+    askLoading: "正在查看信件内容……",
+    askEmpty: "请先输入问题。",
   },
   ta: {
     htmlLang: "ta",
@@ -470,6 +485,11 @@ export const LANGS = {
     sendToFamily: "என் குடும்பத்திற்கு அனுப்பு",
     explainedByFaham: "Faham மூலம் விளக்கப்பட்டது",
     familyCopied: "செய்தி நகலெடுக்கப்பட்டது! WhatsApp அல்லது SMS-இல் ஒட்டி அனுப்பலாம்.",
+    askTitle: "இந்தக் கடிதம் பற்றி கேள்வி கேளுங்கள்",
+    askPlaceholder: "உதாரணம்: நான் நேரில் பணம் செலுத்தலாமா?",
+    askBtn: "கேள்",
+    askLoading: "கடிதத்தைச் சரிபார்க்கிறோம்…",
+    askEmpty: "முதலில் ஒரு கேள்வியை உள்ளிடவும்.",
   },
 };
 

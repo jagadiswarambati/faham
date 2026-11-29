@@ -1141,6 +1141,69 @@ html.high-contrast .section-b {
 }
 .family-share-status.visible { display: block; }
 
+/* ── Ask a question box ── */
+.ask-box {
+  margin-top: 20px;
+  padding: 18px 20px;
+  background: var(--surface);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+html.high-contrast .ask-box {
+  border: 2px solid #000000;
+}
+.ask-heading {
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 10px;
+}
+.ask-form {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ask-input {
+  flex: 1 1 200px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+}
+.ask-btn {
+  min-height: 48px;
+  padding: 10px 20px;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--primary);
+  color: var(--primary-fg);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ask-btn:hover:not(:disabled) { background: var(--primary-hover); }
+.ask-btn:disabled { opacity: .55; cursor: not-allowed; }
+.ask-answer {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--secondary);
+  color: var(--text);
+  font-size: 1rem;
+  display: none;
+}
+.ask-answer.visible { display: block; }
+.ask-answer.error { background: #fce8e8; color: var(--danger); border: 1px solid #f5c0c0; }
+html.high-contrast .ask-answer {
+  background: #ffffff;
+  color: #000000;
+  border: 2px solid #000000;
+}
+
 /* ── Saved sample label, Retry button, About panel ── */
 .saved-sample-badge {
   display: inline-block;
