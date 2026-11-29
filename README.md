@@ -11,7 +11,7 @@ Official letters, bills, and notices use formal language that many people strugg
 
 ## Try it in 60 seconds
 
-1. Open `[LIVE_URL]`.
+1. Open (https://faham-three.vercel.app/).
 2. Pick a language (**English**, **Bahasa Malaysia**, **中文**, or **தமிழ்**).
 3. Click **Utility bill**, **Fine notice**, or **Scam message** under **Try a sample**, then click **Explain my letter**.
 4. Review Section A (plain explanation + **Read aloud**) and Section B (verdict, quoted red flags, action steps, and **Add deadline to calendar**).
