@@ -1,0 +1,67 @@
+{
+  "is_readable_document": true,
+  "doc_type": "fine_or_summons",
+  "sender": {
+    "name": "MAJLIS PERBANDARAN CONTOH",
+    "claimed_contact": null
+  },
+  "summary_one_line": "செல்லுபடியாகும் கூப்பனின்றி வாகனம் நிறுத்தியதற்காக அபராதம் செலுத்தக் கோரும் அறிவிப்பு.",
+  "plain_explanation": "இந்தக் கடிதம் Majlis Perbandaran Contoh என்பவரிடமிருந்து வந்துள்ளது. Jalan Contoh 3 இல் செல்லுபடியாகும் கூப்பன் இல்லாமல் வாகனம் (WXY 1234) நிறுத்தியதற்காக இந்த அபராதம் விதிக்கப்பட்டுள்ளது. 18/12/2026-க்குள் கட்டினால் அபராதத் தொகை RM 50.00 ஆகும். அதற்குப் பிறகு கட்டினால் அபராதம் RM 100.00 ஆக அதிகரிக்கும். நீங்கள் அதிகாரப்பூர்வ கவுண்டரில் அல்லது இணையதள போர்ட்டலில் கட்டணம் செலுத்தலாம் அல்லது மேல்முறையீடு செய்யலாம்.",
+  "what_they_want": [
+    "18/12/2026-க்குள் RM 50.00 அபராதம் செலுத்துதல் அல்லது மேல்முறையீடு செய்தல்."
+  ],
+  "amount": {
+    "value": 50,
+    "currency": "MYR",
+    "label": "Compound Amount (if paid on or before 18/12/2026)"
+  },
+  "deadline": {
+    "iso": "2026-12-18",
+    "text": "18/12/2026",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "18/12/2026-க்குப் பிறகு அபராதத் தொகை RM 100.00 ஆக உயரும்.",
+  "urgency": {
+    "level": "amber",
+    "reason": "குறிப்பிட்ட கடைசி தேதிக்கு முன் செலுத்தினால் அபராதத் தொகை குறைவாக இருக்கும்."
+  },
+  "key_terms": [
+    {
+      "term": "Notice of Parking Compound",
+      "meaning": "வாகன நிறுத்துமிட விதிமீறலுக்கான அபராத அறிவிப்பு."
+    },
+    {
+      "term": "Offence",
+      "meaning": "விதிமீறல் அல்லது குற்றம்."
+    },
+    {
+      "term": "Written appeal",
+      "meaning": "எழுத்துப்பூர்வமான மேல்முறையீடு."
+    }
+  ],
+  "authenticity": {
+    "verdict": "looks_consistent",
+    "red_flags": [],
+    "reassuring_signs": [
+      "அதிகாரப்பூர்வ கவுண்டர் அல்லது போர்ட்டலில் செலுத்துமாறு கூறப்பட்டுள்ளது.",
+      "தனிநபர் வங்கி கணக்குகள் அல்லது சந்தேகத்திற்குரிய லிங்க்குகள் எதுவும் இல்லை."
+    ],
+    "how_to_verify": "நகர சபையின் அதிகாரப்பூர்வ இணையதளத்தை நீங்கள் நேரடியாகத் தேடிப் பார்த்து, அதில் உள்ள அறிவிப்பு எண்ணை (MPC-2026-041982) உள்ளிட்டு சரிபார்க்கலாம்."
+  },
+  "action_plan": [
+    {
+      "step": "வாகன எண்ணை சரிபார்க்கவும்",
+      "detail": "அறிவிப்பில் குறிப்பிடப்பட்டுள்ள வாகனம் (WXY 1234) உங்களுடையதா என்பதை உறுதிப்படுத்தவும்."
+    },
+    {
+      "step": "அபராதம் செலுத்தவும் அல்லது மேல்முறையீடு செய்யவும்",
+      "detail": "18/12/2026-க்குள் RM 50.00 செலுத்த அதிகாரப்பூர்வ போர்ட்டலை அல்லது கவுண்டரைப் பயன்படுத்தவும்."
+    },
+    {
+      "step": "ரசீதைச் சேமிக்கவும்",
+      "detail": "கட்டணம் செலுத்திய பிறகு அதன் சான்றாக ரசீதைப் பத்திரமாக வைத்திருக்கவும்."
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nMAJLIS PERBANDARAN CONTOH\nNotice of Parking Compound\n\nNotice No: MPC-2026-041982\nDate of Issue: 18/11/2026\nVehicle No: WXY 1234 (Sample)\n\nOffence: Parking without a valid coupon at Jalan Contoh 3.\n\nCompound Amount: RM 50.00 (if paid on or before 18/12/2026)\nAfter 18/12/2026, the compound increases to RM 100.00.\n\nYou may pay or submit a written appeal at our official counter or o",
+  "notes_for_user": null
+}

@@ -138,10 +138,21 @@
 
     </main>
 
+    <!-- About & privacy panel -->
+    <section id="about-panel" class="card about-panel" aria-labelledby="about-heading" hidden tabindex="-1">
+      <h2 id="about-heading" class="about-heading" data-i18n="aboutTitle">About &amp; privacy</h2>
+      <p data-i18n="aboutWhat"></p>
+      <p data-i18n="aboutPrivacy"></p>
+      <p data-i18n="aboutLimits"></p>
+      <button id="about-close-btn" class="action-btn action-btn-secondary about-close-btn" type="button" data-i18n="closeAbout">Close</button>
+    </section>
+
     <!-- Footer -->
     <footer class="site-footer" role="contentinfo">
       <p data-i18n="safetyLine">Faham helps you understand a letter. It is not legal or financial advice and cannot confirm who sent it.</p>
-      <p><a href="#" data-i18n="aboutLink">About &amp; privacy</a></p>
+      <p>
+        <button id="about-toggle-btn" class="about-link-btn" type="button" aria-expanded="false" aria-controls="about-panel" data-i18n="aboutLink">About &amp; privacy</button>
+      </p>
     </footer>
 
   </div><!-- /.app-wrap -->

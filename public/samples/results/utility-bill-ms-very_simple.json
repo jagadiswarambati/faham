@@ -1,0 +1,67 @@
+{
+  "is_readable_document": true,
+  "doc_type": "utility_bill",
+  "sender": {
+    "name": "SYARIKAT BEKALAN KUASA CONTOH SDN BHD",
+    "claimed_contact": null
+  },
+  "summary_one_line": "Peringatan bayaran bil elektrik sebanyak RM 184.50.",
+  "plain_explanation": "Ini ialah surat peringatan bil elektrik bagi bulan November 2026. Syarikat memaklumkan bahawa anda perlu membayar RM 184.50 sebelum tarikh akhir iaitu 12 Disember 2026. Anda boleh bayar guna perbankan dalam talian biasa atau di kaunter pembayaran yang sah. Jika tidak bayar, anda mungkin dikenakan caj lewat dan bekalan elektrik boleh dipotong sementara.",
+  "what_they_want": [
+    "Membayar bil elektrik bernilai RM 184.50 sebelum 12/12/2026."
+  ],
+  "amount": {
+    "value": 184.5,
+    "currency": "MYR",
+    "label": "Total Amount Due"
+  },
+  "deadline": {
+    "iso": "2026-12-12",
+    "text": "12/12/2026",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "Dikenakan caj bayaran lewat dan pemotongan bekalan elektrik secara sementara.",
+  "urgency": {
+    "level": "amber",
+    "reason": "Ada tarikh akhir pembayaran bil yang perlu dijelaskan untuk elak pemotongan."
+  },
+  "key_terms": [
+    {
+      "term": "Reminder Notice",
+      "meaning": "Notis peringatan untuk membayar bil yang belum dijelaskan."
+    },
+    {
+      "term": "Total Amount Due",
+      "meaning": "Jumlah keseluruhan wang yang perlu dibayar."
+    },
+    {
+      "term": "Temporary Disconnection",
+      "meaning": "Pemotongan bekalan elektrik buat sementara waktu."
+    }
+  ],
+  "authenticity": {
+    "verdict": "looks_consistent",
+    "red_flags": [],
+    "reassuring_signs": [
+      "Minta bayar melalui perbankan dalam talian biasa atau kaunter sah.",
+      "Tiada maklumat akaun peribadi atau pautan pelik disertakan untuk pembayaran segera."
+    ],
+    "how_to_verify": "Semak akaun bil elektrik anda melalui aplikasi atau laman web rasmi penyedia elektrik anda sendiri, atau lihat pada bil fizikal terdahulu."
+  },
+  "action_plan": [
+    {
+      "step": "Semak bil asal anda",
+      "detail": "Pastikan nombor akaun 1000-0045-8821 betul dan sepadan dengan rekod anda."
+    },
+    {
+      "step": "Semak jika sudah bayar",
+      "detail": "Jika anda sudah buat bayaran, anda boleh abaikan notis ini."
+    },
+    {
+      "step": "Buat pembayaran sebelum 12/12/2026",
+      "detail": "Bayar RM 184.50 melalui aplikasi perbankan rasmi anda atau kaunter sah."
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nSYARIKAT BEKALAN KUASA CONTOH SDN BHD\nReminder Notice - Electricity Account\nAccount Number: 1000-0045-8821\nBilling Period: 01/11/2026 - 30/11/2026\nStatement Date: 01/12/2026\nDear Account Holder,\nYour electricity bill for November 2026 remains unpaid.\nTotal Amount Due: RM 184.50\nPayment Due Date: 12/12/2026\nPlease pay through your usual online banking bill payment or an authorise",
+  "notes_for_user": null
+}

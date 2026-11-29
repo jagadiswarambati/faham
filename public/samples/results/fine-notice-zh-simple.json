@@ -1,0 +1,73 @@
+{
+  "is_readable_document": true,
+  "doc_type": "fine_or_summons",
+  "sender": {
+    "name": "MAJLIS PERBANDARAN CONTOH",
+    "claimed_contact": null
+  },
+  "summary_one_line": "这是一份来自市议会的停车违规罚款通知单。",
+  "plain_explanation": "这份通知单指出，车辆 (WXY 1234) 因在 Jalan Contoh 3 停车时未使用有效的停车券而被罚款。如果在 2026 年 12 月 18 日或之前缴付，罚款金额为 RM 50.00；在此日期之后，罚款金额将增加至 RM 100.00。您可以通过市议会官方柜台或官方门户网站进行缴付或提交书面上诉。",
+  "what_they_want": [
+    "在2026年12月18日前缴付RM 50.00罚款，或之后缴付RM 100.00",
+    "或者在办公时间内通过官方柜台/门户网站提交书面上诉"
+  ],
+  "amount": {
+    "value": 50,
+    "currency": "MYR",
+    "label": "早鸟优惠罚款金额（2026年12月18日或之前）"
+  },
+  "deadline": {
+    "iso": "2026-12-18",
+    "text": "18/12/2026",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "如果在2026年12月18日之后缴付，罚款金额将增加至 RM 100.00。",
+  "urgency": {
+    "level": "amber",
+    "reason": "需要在2026年12月18日之前处理以享受较低的罚款金额。"
+  },
+  "key_terms": [
+    {
+      "term": "Notice of Parking Compound",
+      "meaning": "停车罚款通知单"
+    },
+    {
+      "term": "Offence",
+      "meaning": "违规行为 / 违法事项"
+    },
+    {
+      "term": "Compound Amount",
+      "meaning": "罚款金额（用于结案的特定款项）"
+    },
+    {
+      "term": "Appeal",
+      "meaning": "上诉（提出异议或解释请求减免）"
+    }
+  ],
+  "authenticity": {
+    "verdict": "looks_consistent",
+    "red_flags": [],
+    "reassuring_signs": [
+      "指引用户通过官方柜台或官方门户网站缴付或上诉",
+      "没有包含可疑的个人银行账户或第三方付款链接",
+      "包含明确的通知单编号和违规详情"
+    ],
+    "how_to_verify": "请通过自己搜索或先前官方账单上的市议会官方网站，核实该通知单编号，切勿直接点击可疑短信或邮件中的链接。"
+  },
+  "action_plan": [
+    {
+      "step": "核对违规信息",
+      "detail": "确认车牌号码（WXY 1234）及停车地点是否与您的实际情况相符。"
+    },
+    {
+      "step": "选择处理方式",
+      "detail": "决定是在截止日期前缴付 RM 50.00 罚款，还是提交书面上诉。"
+    },
+    {
+      "step": "通过官方渠道缴付或上诉",
+      "detail": "在办公时间内前往市议会官方柜台或登录其官方门户网站办理，并提供通知单编号 MPC-2026-041982。"
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nMAJLIS PERBANDARAN CONTOH\nNotice of Parking Compound\n\nNotice No: MPC-2026-041982\nDate of Issue: 18/11/2026\nVehicle No: WXY 1234 (Sample)\n\nOffence: Parking without a valid coupon at Jalan Contoh 3.\n\nCompound Amount: RM 50.00 (if paid on or before 18/12/2026)\nAfter 18/12/2026, the compound increases to RM 100.00.\n\nYou may pay or submit a written appeal at our official counter or o",
+  "notes_for_user": "请注意，文件上有“SAMPLE - FICTIONAL”水印，表明这是一份虚构样本通知单。"
+}

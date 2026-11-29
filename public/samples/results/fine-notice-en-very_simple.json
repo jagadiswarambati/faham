@@ -1,0 +1,68 @@
+{
+  "is_readable_document": true,
+  "doc_type": "fine_or_summons",
+  "sender": {
+    "name": "MAJLIS PERBANDARAN CONTOH",
+    "claimed_contact": null
+  },
+  "summary_one_line": "This is a parking fine notice for parking without a valid coupon.",
+  "plain_explanation": "This is a parking notice from Majlis Perbandaran Contoh. It says car WXY 1234 parked at Jalan Contoh 3 without a valid coupon. You need to pay a RM 50 fine. If you pay on or before 18/12/2026, it costs RM 50.00. After that date, the fine goes up to RM 100.00. You can pay or send an appeal letter at their official counter or on their official website.",
+  "what_they_want": [
+    "Pay the parking compound fine",
+    "Submit a written appeal if you want to contest it"
+  ],
+  "amount": {
+    "value": 50,
+    "currency": "MYR",
+    "label": "Compound Amount (if paid on or before 18/12/2026)"
+  },
+  "deadline": {
+    "iso": "2026-12-18",
+    "text": "18/12/2026",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "The compound fine increases to RM 100.00 after 18/12/2026.",
+  "urgency": {
+    "level": "amber",
+    "reason": "The fine will double to RM 100 if not paid by 18/12/2026."
+  },
+  "key_terms": [
+    {
+      "term": "Compound",
+      "meaning": "A fine you can pay to settle an offence without going to court."
+    },
+    {
+      "term": "Offence",
+      "meaning": "An act that breaks a rule or law."
+    },
+    {
+      "term": "Appeal",
+      "meaning": "A request asking the council to reduce or cancel the fine."
+    }
+  ],
+  "authenticity": {
+    "verdict": "looks_consistent",
+    "red_flags": [],
+    "reassuring_signs": [
+      "Mentions paying or appealing at official council counters or official council portal",
+      "Standard format for local council parking fine notice"
+    ],
+    "how_to_verify": "Look up the local council's official website or visit their physical counter directly. Do not use unverified links."
+  },
+  "action_plan": [
+    {
+      "step": "Check details",
+      "detail": "Verify if the vehicle number and location match your records."
+    },
+    {
+      "step": "Decide to pay or appeal",
+      "detail": "Choose whether to pay the RM 50 fine early or submit a written appeal."
+    },
+    {
+      "step": "Pay via official channels",
+      "detail": "Pay at the official council counter or through their official online portal on or before 18/12/2026."
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nMAJLIS PERBANDARAN CONTOH\nNotice of Parking Compound\n\nNotice No: MPC-2026-041982\nDate of Issue: 18/11/2026\nVehicle No: WXY 1234 (Sample)\n\nOffence: Parking without a valid coupon at Jalan Contoh 3.\n\nCompound Amount: RM 50.00 (if paid on or before 18/12/2026)\nAfter 18/12/2026, the compound increases to RM 100.00.\n\nYou may pay or submit a written appeal at our official counter or o",
+  "notes_for_user": "Note: This document is marked as 'SAMPLE - FICTIONAL'."
+}

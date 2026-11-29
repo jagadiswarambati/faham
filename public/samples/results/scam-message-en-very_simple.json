@@ -1,0 +1,91 @@
+{
+  "is_readable_document": true,
+  "doc_type": "government_notice",
+  "sender": {
+    "name": "Jabatan Pemeriksaan Contoh",
+    "claimed_contact": "019-0000000"
+  },
+  "summary_one_line": "This letter claims you owe RM 1,500.00 and threatens arrest within 2 hours.",
+  "plain_explanation": "This notice says you have an unpaid penalty of RM 1,500.00 linked to your identity card. It threatens to arrest you and freeze your bank account in 2 hours unless you transfer money to a personal e-wallet account or enter your OTP and IC number on a website. It also tells you to keep this secret. This notice shows major signs of being a scam. Official agencies do not ask for payment to personal e-wallets, ask for OTPs, or tell you to stay silent.",
+  "what_they_want": [
+    "Transfer RM 1,500.00 immediately to an officer's personal e-wallet account.",
+    "Or visit a link and enter your 6-digit OTP / TAC code and full IC number.",
+    "Do not tell anyone or call any official office."
+  ],
+  "amount": {
+    "value": 1500,
+    "currency": "MYR",
+    "label": "unpaid penalty"
+  },
+  "deadline": {
+    "iso": "2026-11-29",
+    "text": "today (29/11/2026)",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "An arrest warrant and bank account freeze will take effect in 2 hours.",
+  "urgency": {
+    "level": "red",
+    "reason": "The notice demands payment or action within 2 hours today."
+  },
+  "key_terms": [
+    {
+      "term": "Arrest Warrant",
+      "meaning": "An official court order allowing police to arrest someone."
+    },
+    {
+      "term": "OTP / TAC",
+      "meaning": "A secret security code sent to your phone to confirm a banking transaction."
+    },
+    {
+      "term": "E-wallet",
+      "meaning": "A digital account on your phone used to pay or transfer money."
+    }
+  ],
+  "authenticity": {
+    "verdict": "high_risk",
+    "red_flags": [
+      {
+        "flag": "Extreme time pressure and threat of arrest",
+        "why": "Scammers use fear and tight deadlines to panic people into acting fast.",
+        "quote": "An arrest warrant and bank account freeze will take effect in 2 HOURS if you do not settle today"
+      },
+      {
+        "flag": "Payment to personal account",
+        "why": "Government agencies never ask for payments to personal e-wallet accounts.",
+        "quote": "Transfer RM 1,500.00 immediately to our officer personal e-wallet account: ContohPay 019-0000000 (Name: Ahmad Contoh)."
+      },
+      {
+        "flag": "Request for secret OTP / TAC code",
+        "why": "Never share your OTP or TAC code with anyone; scammers use it to steal money.",
+        "quote": "enter your 6-digit OTP / TAC code and full IC number."
+      },
+      {
+        "flag": "Demand for secrecy",
+        "why": "Scammers try to stop you from checking with real authorities or family.",
+        "quote": "Do NOT tell anyone about this investigation and do NOT call any office counter"
+      }
+    ],
+    "reassuring_signs": [],
+    "how_to_verify": "Do not use any link or phone number listed in this document. Search for the official government agency online using a separate device, or check your past official documents, and contact them directly through public channels to verify."
+  },
+  "action_plan": [
+    {
+      "step": "Stop and do not pay or click links",
+      "detail": "Do NOT transfer any money to the e-wallet, do NOT open the link, and NEVER share your OTP or IC number."
+    },
+    {
+      "step": "Do not panic",
+      "detail": "Real legal notices do not demand immediate e-wallet transfers within 2 hours."
+    },
+    {
+      "step": "Verify independently",
+      "detail": "Look up the official contact number of the department from a trusted source or website yourself."
+    },
+    {
+      "step": "Report the suspicious message",
+      "detail": "Inform your bank immediately if you accidentally shared any OTP or personal information."
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nURGENT NOTICE - JABATAN PEMERIKSAAN CONTOH\nFINAL WARNING: IMMEDIATE ACTION REQUIRED\n\nDear Customer,\n\nOur system detected an unpaid penalty of RM 1,500.00 linked to your IC number. An arrest warrant and bank account freeze will take effect in 2 HOURS if you do not settle today (29/11/2026).\n\nTo cancel the warrant immediately:\n1. Transfer RM 1,500.00 immediately to our officer per",
+  "notes_for_user": null
+}

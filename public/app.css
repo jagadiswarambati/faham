@@ -1103,3 +1103,61 @@ html.high-contrast .section-b {
   transition: background var(--transition);
 }
 .calendar-btn:hover { background: var(--primary-hover); }
+
+/* ── Saved sample label, Retry button, About panel ── */
+.saved-sample-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: .8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  margin-bottom: 8px;
+  border-radius: 20px;
+  background: var(--secondary);
+  color: var(--primary);
+  border: 1px solid var(--border);
+}
+
+.status-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 10px;
+  min-height: 48px;
+  padding: 8px 18px;
+  border-radius: var(--radius-sm);
+  border: 2px solid var(--danger);
+  background: var(--surface);
+  color: var(--danger);
+  font-size: .95rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.status-retry-btn:hover { background: #fce8e8; }
+
+.about-link-btn {
+  background: none;
+  border: none;
+  color: var(--primary);
+  font-size: .9rem;
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+  min-height: 48px;
+  padding: 8px 12px;
+}
+
+.about-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.about-panel[hidden] { display: none; }
+.about-heading {
+  font-size: 1.15rem;
+  color: var(--primary);
+}
+.about-close-btn {
+  align-self: flex-start;
+  margin-top: 4px;
+}

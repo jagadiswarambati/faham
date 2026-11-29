@@ -7,6 +7,7 @@ const state = {
   lang: "en",
   level: "simple",
   inputMode: null,
+  sampleId: null,
   file: null,
   imageBase64: null,
   mimeType: null,
@@ -142,11 +143,23 @@ function setLevel(level) {
   });
 }
 
-function showStatus(msg, type = "error") {
+function showStatus(msg, type = "error", { retryable = false } = {}) {
   const el = $("status-msg");
-  el.textContent = msg;
+  el.innerHTML = "";
+  const p = document.createElement("p");
+  p.textContent = msg;
+  el.appendChild(p);
+  if (retryable) {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "status-retry-btn";
+    btn.textContent = t(state.lang, "retry");
+    btn.addEventListener("click", handleSubmit);
+    el.appendChild(btn);
+  }
   el.className = `status-msg ${type} visible`;
   el.setAttribute("role", "alert");
+  announceSR(msg);
 }
 
 function clearStatus() {
@@ -179,6 +192,7 @@ function clearFilePreview() {
 }
 
 function resetInput() {
+  state.sampleId = null;
   state.file = null;
   state.imageBase64 = null;
   state.mimeType = null;
@@ -689,15 +703,19 @@ function renderUnreadable(data, lang) {
     </div>`;
 }
 
-function showResult(data) {
+function showResult(data, { isSavedSample = false } = {}) {
   const lang = state.lang;
   lastResultData = data;
   const panel = $("result-panel");
   panel.innerHTML = "";
   panel.classList.add("visible");
 
+  const sampleBadge = isSavedSample
+    ? `<div class="saved-sample-badge">${esc(t(lang, "savedSampleBadge"))}</div>`
+    : "";
+
   if (!data.is_readable_document) {
-    panel.innerHTML = renderUnreadable(data, lang);
+    panel.innerHTML = sampleBadge + renderUnreadable(data, lang);
     bindResultActions();
     scrollToEl(panel);
     announceSR(t(lang, "unreadableHeading"));
@@ -713,6 +731,7 @@ function showResult(data) {
     .join("");
 
   panel.innerHTML = `
+    ${sampleBadge}
     ${renderUrgencyBanner(data.urgency, lang)}
 
     <div class="result-summary-block">
@@ -837,6 +856,7 @@ async function handleFile(file) {
 
 /* ── Submit ── */
 async function handleSubmit() {
+  if (state.loading) return;
   clearStatus();
   hideResult();
 
@@ -845,13 +865,33 @@ async function handleSubmit() {
     showStatus(t(state.lang, "noInput")); return;
   }
 
+  // Try pre-saved result for built-in samples first
+  if (state.sampleId) {
+    try {
+      const savedUrl = `/samples/results/${state.sampleId}-${state.lang}-${state.level}.json`;
+      const savedRes = await fetch(savedUrl);
+      if (savedRes.ok) {
+        const savedJson = await savedRes.json();
+        showResult(savedJson, { isSavedSample: true });
+        return;
+      }
+    } catch {}
+  }
+
   const ctrl = new AbortController();
   state.abortController = ctrl;
   setLoadingState(true);
   $("loading-text").textContent = t(state.lang, "reading");
   announceSR(t(state.lang, "reading"));
 
+  const slowTimer = setTimeout(() => {
+    if (state.loading) {
+      $("loading-text").textContent = t(state.lang, "stillReading");
+      announceSR(t(state.lang, "stillReading"));
+    }
+  }, 8_000);
   const timer = setTimeout(() => ctrl.abort("timeout"), 25_000);
+
   try {
     const body = { language: state.lang, level: state.level, today: todayISO() };
     if (state.imageBase64) { body.image_base64 = state.imageBase64; body.mime_type = state.mimeType; }
@@ -865,43 +905,58 @@ async function handleSubmit() {
     });
 
     clearTimeout(timer);
-    const json = await res.json();
+    clearTimeout(slowTimer);
+
+    let json = null;
+    try { json = await res.json(); } catch {}
+
     if (!res.ok) {
-      showStatus(json?.error?.message ?? t(state.lang, "errorPrefix") + " " + res.status);
-    } else {
+      if (res.status === 429) {
+        showStatus(t(state.lang, "busy429"), "error", { retryable: true });
+      } else if (res.status >= 500) {
+        showStatus(t(state.lang, "server5xx"), "error", { retryable: true });
+      } else {
+        showStatus(json?.error?.message ?? t(state.lang, "errorPrefix"), "error", { retryable: false });
+      }
+    } else if (json) {
       showResult(json);
+    } else {
+      showStatus(t(state.lang, "server5xx"), "error", { retryable: true });
     }
   } catch (err) {
     clearTimeout(timer);
-    if (err?.name === "AbortError" || err === "timeout") {
-      showStatus(t(state.lang, "timeoutMsg") + " — " + t(state.lang, "retry"));
+    clearTimeout(slowTimer);
+    if (err?.name === "AbortError" && ctrl.signal.reason !== "timeout") {
+      // User clicked Cancel
+    } else if (err === "timeout" || ctrl.signal.reason === "timeout") {
+      showStatus(t(state.lang, "timeoutMsg"), "error", { retryable: true });
     } else {
-      showStatus(t(state.lang, "errorPrefix") + " " + (err?.message || "Network error"));
+      showStatus(t(state.lang, "networkError"), "error", { retryable: true });
     }
   } finally {
+    clearTimeout(timer);
+    clearTimeout(slowTimer);
     state.abortController = null;
     setLoadingState(false);
     updateSubmitBtn();
   }
 }
 
-/* ── Sample loading ── */
-async function loadSample(filename) {
+/* ── Sample loading (loads PNG sample just like a user upload) ── */
+async function loadSample(sampleId) {
+  if (state.loading) return;
   clearStatus();
   hideResult();
   resetInput();
   try {
-    const res = await fetch(`/samples-text/${filename}`);
-    if (!res.ok) throw new Error("Not found");
-    const text = await res.text();
-    state.text = text;
-    state.inputMode = "paste";
-    const ta = $("textarea-paste");
-    ta.value = text;
-    ta.classList.add("visible");
-    updateSubmitBtn();
+    const res = await fetch(`/samples/${sampleId}.png`);
+    if (!res.ok) throw new Error("Sample not found");
+    const blob = await res.blob();
+    const file = new File([blob], `${sampleId}.png`, { type: "image/png" });
+    await handleFile(file);
+    state.sampleId = sampleId;
   } catch {
-    showStatus(t(state.lang, "errorPrefix") + " Could not load sample.");
+    showStatus(t(state.lang, "networkError"), "error", { retryable: false });
   }
 }
 
@@ -933,9 +988,28 @@ function init() {
   $("submit-btn").addEventListener("click", handleSubmit);
   $("cancel-btn").addEventListener("click", () => { if (state.abortController) state.abortController.abort(); });
 
-  $("sample-btn-1").addEventListener("click", () => loadSample("utility-reminder.txt"));
-  $("sample-btn-2").addEventListener("click", () => loadSample("fine-notice.txt"));
-  $("sample-btn-3").addEventListener("click", () => loadSample("scam-threat.txt"));
+  $("sample-btn-1").addEventListener("click", () => loadSample("utility-bill"));
+  $("sample-btn-2").addEventListener("click", () => loadSample("fine-notice"));
+  $("sample-btn-3").addEventListener("click", () => loadSample("scam-message"));
+
+  $("about-toggle-btn")?.addEventListener("click", () => {
+    const panel = $("about-panel");
+    const btn = $("about-toggle-btn");
+    const opening = panel.hidden;
+    panel.hidden = !opening;
+    btn.setAttribute("aria-expanded", String(opening));
+    if (opening) {
+      scrollToEl(panel);
+      panel.focus();
+    }
+  });
+  $("about-close-btn")?.addEventListener("click", () => {
+    const panel = $("about-panel");
+    panel.hidden = true;
+    const btn = $("about-toggle-btn");
+    btn.setAttribute("aria-expanded", "false");
+    btn.focus();
+  });
 
   $("toggle-large-text")?.addEventListener("click", () => {
     const next = !document.documentElement.classList.contains("large-text");

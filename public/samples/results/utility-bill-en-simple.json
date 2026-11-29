@@ -1,0 +1,67 @@
+{
+  "is_readable_document": true,
+  "doc_type": "utility_bill",
+  "sender": {
+    "name": "SYARIKAT BEKALAN KUASA CONTOH SDN BHD",
+    "claimed_contact": null
+  },
+  "summary_one_line": "Reminder notice for an unpaid electricity bill of RM 184.50 due by 12/12/2026.",
+  "plain_explanation": "This is a reminder notice from Syarikat Bekalan Kuasa Contoh Sdn Bhd regarding an unpaid electricity bill for November 2026. The total amount due is RM 184.50, which needs to be paid by 12/12/2026. If the bill is not paid by the due date, a late payment fee may apply and electricity supply may be temporarily disconnected. Payment can be made through your usual online banking bill payment channel or an authorised payment counter. If you have already paid, you can ignore this notice.",
+  "what_they_want": [
+    "Pay the unpaid electricity bill of RM 184.50 by 12/12/2026."
+  ],
+  "amount": {
+    "value": 184.5,
+    "currency": "MYR",
+    "label": "Total Amount Due"
+  },
+  "deadline": {
+    "iso": "2026-12-12",
+    "text": "12/12/2026",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "Late payment charges and temporary disconnection of electricity supply.",
+  "urgency": {
+    "level": "amber",
+    "reason": "There is an upcoming payment due date to avoid service disconnection and extra charges."
+  },
+  "key_terms": [
+    {
+      "term": "Reminder Notice",
+      "meaning": "A letter sent to remind you that a payment has not been received yet."
+    },
+    {
+      "term": "Billing Period",
+      "meaning": "The specific date range for which electricity usage is being charged."
+    },
+    {
+      "term": "Disconnection of Supply",
+      "meaning": "Stopping your electricity service temporarily due to non-payment."
+    }
+  ],
+  "authenticity": {
+    "verdict": "looks_consistent",
+    "red_flags": [],
+    "reassuring_signs": [
+      "Instructs payment via usual online banking or authorised counters rather than personal accounts or suspicious links.",
+      "Standard business wording without threats or unusual payment requests."
+    ],
+    "how_to_verify": "Check your official utility app or log into your usual online banking account to check your bill status independently. Do not rely on unverified links or phone numbers."
+  },
+  "action_plan": [
+    {
+      "step": "Check payment history",
+      "detail": "Verify if you have already paid your electricity bill for November 2026."
+    },
+    {
+      "step": "Pay the bill",
+      "detail": "If unpaid, make a payment of RM 184.50 using your usual online banking utility bill service or an official counter before 12/12/2026."
+    },
+    {
+      "step": "Ignore if paid",
+      "detail": "If you already settled the payment recently, no further action is needed."
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nSYARIKAT BEKALAN KUASA CONTOH SDN BHD\nReminder Notice - Electricity Account\nAccount Number: 1000-0045-8821\nBilling Period: 01/11/2026 - 30/11/2026\nStatement Date: 01/12/2026\nDear Account Holder,\nYour electricity bill for November 2026 remains unpaid.\nTotal Amount Due: RM 184.50\nPayment Due Date: 12/12/2026\nPlease pay through your usual online banking bill payment or an authorise",
+  "notes_for_user": "This notice marked as fictional sample appears to be a standard electricity bill payment reminder."
+}

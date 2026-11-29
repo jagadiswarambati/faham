@@ -1,0 +1,68 @@
+{
+  "is_readable_document": true,
+  "doc_type": "fine_or_summons",
+  "sender": {
+    "name": "Majlis Perbandaran Contoh",
+    "claimed_contact": "not stated"
+  },
+  "summary_one_line": "Notis kompaun meletak kenderaan tanpa kupon sah.",
+  "plain_explanation": "Ini ialah notis kompaun letak kereta daripada Majlis Perbandaran Contoh. Kenderaan didapati meletak kereta tanpa kupon sah di Jalan Contoh 3. Bayaran kompaun ialah RM 50.00 jika dijelaskan pada atau sebelum 18/12/2026. Selepas tarikh ini, jumlah kompaun akan naik menjadi RM 100.00. Anda boleh membuat bayaran atau rayuan di kaunter rasmi atau portal rasmi majlis.",
+  "what_they_want": [
+    "Membayar bayaran kompaun RM 50.00 sebelum atau pada 18/12/2026.",
+    "Atau mengemukakan rayuan bertulis di kaunter rasmi atau portal rasmi."
+  ],
+  "amount": {
+    "value": 50,
+    "currency": "MYR",
+    "label": "Jumlah Kompaun"
+  },
+  "deadline": {
+    "iso": "2026-12-18",
+    "text": "18/12/2026",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "Jumlah kompaun akan meningkat kepada RM 100.00 selepas 18/12/2026.",
+  "urgency": {
+    "level": "amber",
+    "reason": "Ada tarikh akhir 18/12/2026 di mana bayaran denda akan naik jika dilewatkan."
+  },
+  "key_terms": [
+    {
+      "term": "Notice of Parking Compound",
+      "meaning": "Notis denda kerana kesalahan meletak kenderaan."
+    },
+    {
+      "term": "Offence",
+      "meaning": "Kesalahan undang-undang atau peraturan yang dilakukan."
+    },
+    {
+      "term": "Appeal",
+      "meaning": "Rayuan untuk memohon pengurangan atau pembatalan denda."
+    }
+  ],
+  "authenticity": {
+    "verdict": "looks_consistent",
+    "red_flags": [],
+    "reassuring_signs": [
+      "Mengarah pengguna membayar di kaunter rasmi atau portal rasmi sahaja.",
+      "Tiada maklumat akaun bank peribadi atau pautan mencurigakan."
+    ],
+    "how_to_verify": "Cari portal rasmi atau nombor telefon rasmi pihak berkuasa tempatan secara berasingan melalui carian internet atau bil lama anda, dan jangan guna pautan atau nombor dari surat yang tidak sah."
+  },
+  "action_plan": [
+    {
+      "step": "Semak maklumat kenderaan",
+      "detail": "Pastikan nombor plat kenderaan dan lokasi kesalahan adalah betul."
+    },
+    {
+      "step": "Pilih bayar atau buat rayuan",
+      "detail": "Buat bayaran RM 50.00 sebelum 18/12/2026 untuk mengelakkan denda ganda, atau kemukakan rayuan jika ada sebab kukuh."
+    },
+    {
+      "step": "Gunakan saluran rasmi",
+      "detail": "Pergi ke kaunter rasmi atau layari portal rasmi majlis perbandaran tersebut."
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nMAJLIS PERBANDARAN CONTOH\nNotice of Parking Compound\n\nNotice No: MPC-2026-041982\nDate of Issue: 18/11/2026\nVehicle No: WXY 1234 (Sample)\n\nOffence: Parking without a valid coupon at Jalan Contoh 3.\n\nCompound Amount: RM 50.00 (if paid on or before 18/12/2026)\nAfter 18/12/2026, the compound increases to RM 100.00.\n\nYou may pay or submit a written appeal at our official counter or o",
+  "notes_for_user": null
+}

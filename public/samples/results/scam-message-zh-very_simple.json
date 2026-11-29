@@ -1,0 +1,95 @@
+{
+  "is_readable_document": true,
+  "doc_type": "government_notice",
+  "sender": {
+    "name": "JABATAN PEMERIKSAAN CONTOH",
+    "claimed_contact": "019-0000000"
+  },
+  "summary_one_line": "这是一封声称要逮捕您并冻结账户的紧急通知，要求转账或提供验证码。",
+  "plain_explanation": "这份文件声称您的身份证号码有一笔RM 1,500.00的未付罚款。信中威胁说，如果您不在2小时内付款，就会发出逮捕令并冻结您的银行账户。信中要求您把钱转到一个个人电子钱包，或者在某个网址输入您的OTP/TAC验证码和身份证号码。请注意，这是一封具有极高诈骗风险的信件，真正的政府部门不会要求转账到个人账户或索取验证码。",
+  "what_they_want": [
+    "要求立即转账 RM 1,500.00 到个人电子钱包账户",
+    "或者要求在网站输入 6 位数 OTP / TAC 验证码和完整身份证号码",
+    "要求不要告诉任何人，也不要打电话给任何官方柜台"
+  ],
+  "amount": {
+    "value": 1500,
+    "currency": "MYR",
+    "label": "unpaid penalty"
+  },
+  "deadline": {
+    "iso": "2026-11-29",
+    "text": "today (29/11/2026) in 2 HOURS",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "声称将在2小时内发出逮捕令并冻结银行账户。",
+  "urgency": {
+    "level": "red",
+    "reason": "信件声称需要在2小时内处理，并带有严重的威胁语言，这是诈骗的常用手段。"
+  },
+  "key_terms": [
+    {
+      "term": "Arrest warrant",
+      "meaning": "逮捕令，警方用来逮捕某人的法律文件。"
+    },
+    {
+      "term": "Bank account freeze",
+      "meaning": "冻结银行账户，使您无法使用银行卡或提款。"
+    },
+    {
+      "term": "OTP / TAC",
+      "meaning": "银行或服务发送给您手机的一次性验证码，绝对不能给别人。"
+    },
+    {
+      "term": "e-wallet",
+      "meaning": "电子钱包，用来储值和付款的手机应用。"
+    }
+  ],
+  "authenticity": {
+    "verdict": "high_risk",
+    "red_flags": [
+      {
+        "flag": "要求转账到个人账户",
+        "why": "政府机关绝不会要求将款项转入官员的个人电子钱包。",
+        "quote": "Transfer RM 1,500.00 immediately to our officer personal e-wallet account"
+      },
+      {
+        "flag": "索取敏感的 OTP/TAC 验证码",
+        "why": "官方机构绝不会索取您的银行验证码。",
+        "quote": "enter your 6-digit OTP / TAC code"
+      },
+      {
+        "flag": "极度威吓与限时施压",
+        "why": "诈骗分子喜欢用“2小时内逮捕”来制造恐慌，逼迫您快速做决定。",
+        "quote": "An arrest warrant and bank account freeze will take effect in 2 HOURS"
+      },
+      {
+        "flag": "要求保密并阻挠查证",
+        "why": "正规机构不会要求您隐瞒案件或阻止您联系官方柜台。",
+        "quote": "Do NOT tell anyone about this investigation and do NOT call any office counter"
+      }
+    ],
+    "reassuring_signs": [],
+    "how_to_verify": "千万不要拨打信件中的电话，也不要点击信中的网址。请通过官方网站、以前的官方账单或亲自前往政府柜台查找正规联系方式进行核实。"
+  },
+  "action_plan": [
+    {
+      "step": "绝对不要付款或点击链接",
+      "detail": "切勿转账到信中提到的电子钱包，也不要在网址中输入任何验证码或个人资料。"
+    },
+    {
+      "step": "切勿分享 TAC/OTP 验证码",
+      "detail": "任何向您索取银行验证码的人都是骗子。"
+    },
+    {
+      "step": "保持冷静并自行核查",
+      "detail": "不要被2小时的威吓吓到。请通过官方途径查找相关部门的正式电话进行确认。"
+    },
+    {
+      "step": "向家人或警方咨询",
+      "detail": "如果感到担心，可以向信任的家人求助，或联系警方防诈骗热线。"
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL URGENT NOTICE - JABATAN PEMERIKSAAN CONTOH FINAL WARNING: IMMEDIATE ACTION REQUIRED Dear Customer, Our system detected an unpaid penalty of RM 1,500.00 linked to your IC number. An arrest warrant and bank account freeze will take effect in 2 HOURS if you do not settle today (29/11/2026). To cancel the warrant immediately: 1. Transfer RM 1,500.00 immediately to our officer person",
+  "notes_for_user": "这是一封高度可疑的诈骗信件，请绝对不要按照信中指示转账或泄露任何个人信息。"
+}

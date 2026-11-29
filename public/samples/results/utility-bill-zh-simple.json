@@ -1,0 +1,71 @@
+{
+  "is_readable_document": true,
+  "doc_type": "utility_bill",
+  "sender": {
+    "name": "SYARIKAT BEKALAN KUASA CONTOH SDN BHD",
+    "claimed_contact": null
+  },
+  "summary_one_line": "这是一张电费催缴通知单，要求缴纳未付的电费。",
+  "plain_explanation": "这是电力公司寄出的电费催缴通知。通知显示您2026年11月份的电费尚未缴纳，总金额为 RM 184.50。请在2026年12月12日之前，通过您平时使用的网上银行或授权缴费柜台完成付款。如果在截止日期前未付款，可能会被收取滞纳金或面临临时断电。如果您已经付款，可以忽略此通知。",
+  "what_they_want": [
+    "在2026年12月12日前支付未结清的电费金额 RM 184.50。"
+  ],
+  "amount": {
+    "value": 184.5,
+    "currency": "MYR",
+    "label": "Total Amount Due"
+  },
+  "deadline": {
+    "iso": "2026-12-12",
+    "text": "12/12/2026",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "可能会被收取滞纳金，并且电力供应可能会被临时中断。",
+  "urgency": {
+    "level": "amber",
+    "reason": "需要缴纳电费且有明确的缴费截止日期。"
+  },
+  "key_terms": [
+    {
+      "term": "Reminder Notice",
+      "meaning": "催缴通知，提醒您有尚未缴纳的账单。"
+    },
+    {
+      "term": "Total Amount Due",
+      "meaning": "应付总金额，即您需要缴纳的总数。"
+    },
+    {
+      "term": "Payment Due Date",
+      "meaning": "付款截止日期，需在此日期前缴清费用。"
+    },
+    {
+      "term": "Temporary Disconnection",
+      "meaning": "临时中断供应，即暂时切断电源。"
+    }
+  ],
+  "authenticity": {
+    "verdict": "looks_consistent",
+    "red_flags": [],
+    "reassuring_signs": [
+      "指引用户通过常用的网上银行或官方授权柜台缴费，没有要求私下转账。",
+      "未索取敏感个人信息（如密码、OTP或完整身份证号）。"
+    ],
+    "how_to_verify": "请自行通过官方电费账单或自行搜索官方网站上的客服电话进行核实，切勿点击任何不明链接或拨打未经核实的电话。"
+  },
+  "action_plan": [
+    {
+      "step": "确认缴费记录",
+      "detail": "检查您的银行记录，确认是否已在近期支付过这笔电费。"
+    },
+    {
+      "step": "按时缴纳费用",
+      "detail": "如未缴纳，请在2026年12月12日前，通过您常用的网上银行或官方授权柜台支付 RM 184.50。"
+    },
+    {
+      "step": "保存缴费凭证",
+      "detail": "完成付款后，请保留转账或缴费收据以便查验。"
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nSYARIKAT BEKALAN KUASA CONTOH SDN BHD\nReminder Notice - Electricity Account\nAccount Number: 1000-0045-8821\nBilling Period: 01/11/2026 - 30/11/2026\nStatement Date: 01/12/2026\nDear Account Holder,\nYour electricity bill for November 2026 remains unpaid.\nTotal Amount Due: RM 184.50\nPayment Due Date: 12/12/2026\nPlease pay through your usual online banking bill payment or an authorise",
+  "notes_for_user": null
+}

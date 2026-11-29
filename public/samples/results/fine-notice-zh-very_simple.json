@@ -1,0 +1,68 @@
+{
+  "is_readable_document": true,
+  "doc_type": "fine_or_summons",
+  "sender": {
+    "name": "MAJLIS PERBANDARAN CONTOH",
+    "claimed_contact": "not stated"
+  },
+  "summary_one_line": "这是一张因为没放有效停车券而发的违规停车罚单通知。",
+  "plain_explanation": "这张通知书表示，车牌号码为 WXY 1234 的车辆在 Jalan Contoh 3 停车时，没有使用有效的停车券。市议会要你支付违规罚款。如果在2026年12月18日或之前付款，金额是 RM 50.00。如果过了这个日期，罚款会增加到 RM 100.00。你可以在办公时间内去官方柜台缴付或提交书面申诉，也可以通过官方门户网站处理。",
+  "what_they_want": [
+    "在2026年12月18日前缴付 RM 50.00 的罚款",
+    "或者在办公时间内提出书面申诉"
+  ],
+  "amount": {
+    "value": 50,
+    "currency": "MYR",
+    "label": "Compound Amount (if paid on or before 18/12/2026)"
+  },
+  "deadline": {
+    "iso": "2026-12-18",
+    "text": "18/12/2026",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "如果在2026年12月18日之后才付款，罚金将增加至 RM 100.00。",
+  "urgency": {
+    "level": "amber",
+    "reason": "需要处理违规罚款，且在指定日期后罚款金额会加倍。"
+  },
+  "key_terms": [
+    {
+      "term": "Parking Compound",
+      "meaning": "停车罚款，指因违规停车而需要缴纳的罚金。"
+    },
+    {
+      "term": "Offence",
+      "meaning": "违法或违规行为。"
+    },
+    {
+      "term": "Written appeal",
+      "meaning": "书面申诉，指写信向当局解释并申请减免或取消罚款。"
+    }
+  ],
+  "authenticity": {
+    "verdict": "looks_consistent",
+    "red_flags": [],
+    "reassuring_signs": [
+      "要求在官方柜台或官方门户网站付款或申诉",
+      "明确列出了通知书编号、车牌号码及违规地点"
+    ],
+    "how_to_verify": "请通过你自己搜寻到的市议会官方网站或自己找到的官方电话联系他们，不要直接相信任何陌生号码。查询时请提供通知书编号 MPC-2026-041892。"
+  },
+  "action_plan": [
+    {
+      "step": "核对违规信息",
+      "detail": "确认该车牌号码和停车地点是否与你的车辆相符。"
+    },
+    {
+      "step": "选择处理方式",
+      "detail": "决定是要直接缴付 RM 50.00 罚款，还是在办公时间内前往官方柜台提出书面申诉。"
+    },
+    {
+      "step": "在截止日期前完成",
+      "detail": "请在 2026年12月18日 或之前完成缴费，以享有 RM 50.00 的较低罚款额。"
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nMAJLIS PERBANDARAN CONTOH\nNotice of Parking Compound\n\nNotice No: MPC-2026-041892\nDate of Issue: 18/11/2026\nVehicle No: WXY 1234 (Sample)\n\nOffence: Parking without a valid coupon at Jalan Contoh 3.\n\nCompound Amount: RM 50.00 (if paid on or before 18/12/2026)\nAfter 18/12/2026, the compound increases to RM 100.00.\n\nYou may pay or submit a written appeal at our official counter or o",
+  "notes_for_user": null
+}

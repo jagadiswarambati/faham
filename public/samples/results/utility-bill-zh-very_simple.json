@@ -1,0 +1,71 @@
+{
+  "is_readable_document": true,
+  "doc_type": "utility_bill",
+  "sender": {
+    "name": "SYARIKAT BEKALAN KUASA CONTOH SDN BHD",
+    "claimed_contact": null
+  },
+  "summary_one_line": "这是一份电费催缴提醒，要求缴纳未付电费。",
+  "plain_explanation": "电力公司发来这封提醒信，说明您2026年11月的电费尚未缴纳。信中要求您在截止日期前通过平时使用的网上银行或正规缴费柜台支付费用。如果不按时付款，可能会产生逾期罚款，甚至会被临时断电。如果您已经付过钱，可以无视这封信。",
+  "what_they_want": [
+    "请在2026年12月12日之前支付未付的电费。"
+  ],
+  "amount": {
+    "value": 184.5,
+    "currency": "MYR",
+    "label": "应付总额"
+  },
+  "deadline": {
+    "iso": "2026-12-12",
+    "text": "12/12/2026",
+    "ambiguous": false
+  },
+  "consequence_if_ignored": "可能会产生逾期付款费用，并可能被临时暂停供电。",
+  "urgency": {
+    "level": "amber",
+    "reason": "信件要求在指定的具体截止日期前完成缴费，以避免产生额外的逾期费或被断电。"
+  },
+  "key_terms": [
+    {
+      "term": "Reminder Notice",
+      "meaning": "催款提醒通知"
+    },
+    {
+      "term": "Total Amount Due",
+      "meaning": "需要支付的总金额"
+    },
+    {
+      "term": "Payment Due Date",
+      "meaning": "最晚付款截止日期"
+    },
+    {
+      "term": "Disconnection of supply",
+      "meaning": "暂停或切断电力供应"
+    }
+  ],
+  "authenticity": {
+    "verdict": "looks_consistent",
+    "red_flags": [],
+    "reassuring_signs": [
+      "信中明确建议使用用户平时常用的网上银行系统或官方授权柜台付款。",
+      "没有要求转账到个人账户、点击可疑链接或提供个人验证码（OTP）。"
+    ],
+    "how_to_verify": "请通过您以往保存的电费账单或自行搜索官方客服电话进行核对，并直接使用您平时常用的银行应用或官方渠道缴费。"
+  },
+  "action_plan": [
+    {
+      "step": "检查缴费记录",
+      "detail": "核对您之前的银行转账记录，确认是否已经支付过这笔RM 184.50的电费。"
+    },
+    {
+      "step": "进行安全付款",
+      "detail": "如果尚未付款，请通过您平时使用的网上银行或官方授权缴费柜台在截止日期前完成支付。"
+    },
+    {
+      "step": "保留付款凭证",
+      "detail": "支付完成后，请妥善保存电子收据或纸质回单，以便日后查验。"
+    }
+  ],
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nSYARIKAT BEKALAN KUASA CONTOH SDN BHD\nReminder Notice - Electricity Account\n\nAccount Number: 1000-0045-8821\nBilling Period: 01/11/2026 - 30/11/2026\nStatement Date: 01/12/2026\n\nDear Account Holder,\n\nYour electricity bill for November 2026 remains unpaid.\n\nTotal Amount Due: RM 184.50\nPayment Due Date: 12/12/2026\n\nPlease pay through your usual online banking bill payment or an auth",
+  "notes_for_user": null
+}
