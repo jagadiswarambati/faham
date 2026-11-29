@@ -181,23 +181,27 @@ a:hover { text-decoration: underline; }
 /* Layout */
 .app-wrap {
   width: 100%;
-  max-width: 540px;
+  max-width: 720px;
   margin: 0 auto;
-  padding: 0 16px 32px;
+  padding: 0 var(--space-4) var(--space-6);
   flex: 1;
   display: flex;
   flex-direction: column;
-  gap: 24px;
+  gap: var(--space-5);
 }
 
 /* Header */
 .site-header {
-  padding-top: 20px;
+  padding-top: var(--space-5);
   text-align: center;
+}
+.hero-emblem {
+  display: inline-flex;
+  margin-bottom: var(--space-2);
 }
 
 .site-header h1 {
-  font-size: clamp(1.6rem, 5vw, 2rem);
+  font-size: var(--text-2xl);
   font-weight: 700;
   color: var(--primary);
   letter-spacing: -0.5px;
@@ -206,7 +210,25 @@ a:hover { text-decoration: underline; }
 .site-header .tagline {
   font-size: .95rem;
   color: var(--text-muted);
-  margin-top: 4px;
+  margin-top: var(--space-1);
+}
+
+.steps-strip {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}
+.steps-strip li {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--primary);
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 4px 12px;
 }
 
 /* Card */
@@ -421,6 +443,14 @@ a:hover { text-decoration: underline; }
 }
 
 .submit-btn:hover:not(:disabled) { background: var(--primary-hover); }
+.submit-btn:active:not(:disabled),
+.input-btn:active,
+.action-btn:active,
+.calendar-btn:active,
+.family-share-btn:active,
+.read-btn:active:not(:disabled) {
+  transform: translateY(1px) scale(.99);
+}
 
 .submit-btn:disabled {
   background: #d5dada;
@@ -488,13 +518,51 @@ html.high-contrast .submit-btn:disabled {
 
 .loading-panel.visible { display: flex; }
 
-.spinner {
-  width: 44px;
-  height: 44px;
-  border: 4px solid var(--secondary);
-  border-top-color: var(--primary);
-  border-radius: 50%;
-  animation: spin .8s linear infinite;
+.scan-sheet {
+  position: relative;
+  width: 120px;
+  height: 144px;
+  background: var(--bg);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 20px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.scan-text-line {
+  display: block;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--border);
+  animation: scanPulse 2s ease-in-out infinite;
+}
+.scan-text-line:nth-child(2) { animation-delay: 0s; width: 90%; }
+.scan-text-line:nth-child(3) { animation-delay: .35s; width: 100%; }
+.scan-text-line:nth-child(4) { animation-delay: .7s; width: 78%; }
+.scan-text-line:nth-child(5) { animation-delay: 1.05s; width: 62%; }
+
+.scan-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: var(--primary);
+  box-shadow: 0 0 10px var(--primary);
+  animation: scanSweep 2s ease-in-out infinite;
+}
+
+@keyframes scanSweep {
+  0%, 100% { transform: translateY(8px); opacity: .7; }
+  50% { transform: translateY(130px); opacity: 1; }
+}
+@keyframes scanPulse {
+  0%, 100% { opacity: .45; }
+  50% { opacity: 1; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -619,33 +687,52 @@ html.high-contrast .submit-btn:disabled {
   margin-top: 1px;
 }
 
-/* ── Key facts ── */
-.result-key-facts { background: #f0fafa; }
+/* ── Key facts (3-tile row, stacks on mobile) ── */
+.result-key-facts { background: var(--secondary); }
 
-.key-fact-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 6px 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid #d8eded;
+.key-facts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
 }
-.key-fact-row:last-child { border-bottom: none; }
+@media (min-width: 480px) {
+  .key-facts-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.key-fact-tile {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: var(--shadow-sm);
+}
+html.high-contrast .key-fact-tile {
+  border: 2px solid #000000;
+}
+
 .key-fact-label {
-  font-size: .82rem;
-  font-weight: 600;
+  font-size: .78rem;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: .04em;
   color: var(--text-muted);
-  min-width: 80px;
-  flex-shrink: 0;
 }
 .key-fact-value {
   font-size: 1rem;
   color: var(--text);
-  flex: 1;
+  overflow-wrap: anywhere;
 }
-.amount-value { font-weight: 600; font-size: 1.08rem; }
+.amount-value { font-weight: 700; font-size: 1.08rem; }
+
+.result-panel,
+.result-panel * {
+  overflow-wrap: anywhere;
+}
 
 /* Days-left badge */
 .days-badge {

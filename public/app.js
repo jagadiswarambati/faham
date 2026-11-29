@@ -2,6 +2,7 @@
 import { LANGS, t } from "./i18n.js";
 import { buildIcsContent } from "./ics.js";
 import { playIntro } from "./intro.js";
+import { icon } from "./icons.js";
 
 /* ── State ── */
 const state = {
@@ -211,10 +212,20 @@ function resetInput() {
   updateSubmitBtn();
 }
 
+function withViewTransition(fn) {
+  if (typeof document.startViewTransition === "function" && !prefersReducedMotion()) {
+    document.startViewTransition(fn);
+  } else {
+    fn();
+  }
+}
+
 function setLoadingState(loading) {
   state.loading = loading;
-  $("input-section").style.display = loading ? "none" : "";
-  $("loading-panel").classList.toggle("visible", loading);
+  withViewTransition(() => {
+    $("input-section").style.display = loading ? "none" : "";
+    $("loading-panel").classList.toggle("visible", loading);
+  });
   $("submit-btn").disabled = loading;
 }
 
@@ -259,14 +270,14 @@ function dueCssClass(iso) {
 
 function renderUrgencyBanner(urgency, lang) {
   const level = urgency?.level ?? "green";
-  const icons = t(lang, "urgencyIcon");
-  const icon = icons[level] ?? "🟢";
+  const iconNames = { green: "shield-check", amber: "triangle-alert", red: "shield-alert" };
+  const iconHtml = icon(iconNames[level] ?? "shield-check", { size: 24 });
   const labels = { green: t(lang, "urgencyGreen"), amber: t(lang, "urgencyAmber"), red: t(lang, "urgencyRed") };
   const label = labels[level] ?? labels.green;
   const reason = esc(urgency?.reason ?? "");
   return `
-    <div class="urgency-banner urgency-${level}" role="status" aria-label="${esc(label)}">
-      <span class="urgency-icon" aria-hidden="true">${icon}</span>
+    <div class="urgency-banner urgency-${level} result-anim" role="status" aria-label="${esc(label)}">
+      <span class="urgency-icon" aria-hidden="true">${iconHtml}</span>
       <div class="urgency-text">
         <strong class="urgency-label">${esc(label)}</strong>
         ${reason ? `<span class="urgency-reason"> — ${reason}</span>` : ""}
@@ -299,37 +310,41 @@ function renderWhatTheyWant(items, lang) {
 }
 
 function renderKeyFacts(data, lang) {
-  const rows = [];
+  const tiles = [];
   const amount = data.amount;
   if (amount && (amount.value !== null || amount.label)) {
     const val = amount.value !== null ? `${amount.currency ?? ""} ${amount.value}`.trim() : "";
     const label = amount.label ? ` (${esc(amount.label)})` : "";
-    rows.push(`<div class="key-fact-row">
+    tiles.push(`<div class="key-fact-tile">
       <span class="key-fact-label">${esc(t(lang, "amountLabel"))}</span>
       <span class="key-fact-value amount-value">${esc(val)}${label}</span>
     </div>`);
   }
   const dl = data.deadline;
+  let ambig = "";
   if (dl) {
-    const dateText = esc(dl.text ?? dl.iso ?? "");
-    let daysHtml = "";
+    const dateText = esc(dl.text ?? dl.iso ?? "—");
+    tiles.push(`<div class="key-fact-tile">
+      <span class="key-fact-label">${esc(t(lang, "deadlineLabel"))}</span>
+      <span class="key-fact-value">${dateText}</span>
+    </div>`);
     if (dl.iso) {
       const css = dueCssClass(dl.iso);
-      daysHtml = `<span class="days-badge ${css}">${esc(dueLabel(dl.iso, lang))}</span>`;
+      tiles.push(`<div class="key-fact-tile">
+        <span class="key-fact-label">${esc(t(lang, "dueToday").split(" ")[0] || "Status")}</span>
+        <span class="key-fact-value"><span class="days-badge ${css}">${esc(dueLabel(dl.iso, lang))}</span></span>
+      </div>`);
     }
-    const ambig = dl.ambiguous
-      ? `<p class="ambiguous-note">${esc(t(lang, "ambiguousDate"))}</p>` : "";
-    rows.push(`<div class="key-fact-row">
-      <span class="key-fact-label">${esc(t(lang, "deadlineLabel"))}</span>
-      <span class="key-fact-value">${dateText} ${daysHtml}</span>
-      ${ambig}
-    </div>`);
+    if (dl.ambiguous) {
+      ambig = `<p class="ambiguous-note">${esc(t(lang, "ambiguousDate"))}</p>`;
+    }
   }
-  if (!rows.length) return "";
+  if (!tiles.length) return "";
   return `
-    <section class="result-section result-key-facts" aria-labelledby="facts-heading">
+    <section class="result-section result-key-facts result-anim" aria-labelledby="facts-heading">
       <h3 id="facts-heading" class="result-section-heading">${esc(t(lang, "keyFacts"))}</h3>
-      ${rows.join("")}
+      <div class="key-facts-grid">${tiles.join("")}</div>
+      ${ambig}
     </section>`;
 }
 
@@ -599,9 +614,9 @@ function renderReadAloudBar(lang, prefix = "") {
 
 /* ── Section B: Is it safe? What to do ── */
 const VERDICT_META = {
-  looks_consistent: { icon: "🛡️", key: "verdictLooksConsistent" },
-  verify_first: { icon: "⚠️", key: "verdictVerifyFirst" },
-  high_risk: { icon: "🚨", key: "verdictHighRisk" },
+  looks_consistent: { iconName: "shield-check", key: "verdictLooksConsistent" },
+  verify_first: { iconName: "triangle-alert", key: "verdictVerifyFirst" },
+  high_risk: { iconName: "shield-alert", key: "verdictHighRisk" },
 };
 
 function renderSectionB(data, lang) {
@@ -659,9 +674,10 @@ function renderSectionB(data, lang) {
         ${data.deadline?.iso ? `
           <div class="calendar-wrap">
             <button id="add-calendar-btn" class="calendar-btn" type="button">
-              <span aria-hidden="true">📅</span>
+              <span aria-hidden="true">${icon("calendar-plus", { size: 20 })}</span>
               <span>${esc(t(lang, "addCalendar"))}</span>
             </button>
+            <p id="calendar-status" class="family-share-status" role="status" aria-live="polite"></p>
           </div>` : ""}
         <div class="family-share-wrap">
           <button id="send-family-btn" class="family-share-btn" type="button">
@@ -679,7 +695,7 @@ function renderSectionB(data, lang) {
         <h2 id="section-b-heading" class="section-b-heading">${esc(t(lang, "sectionBHeading"))}</h2>
       </div>
       <div class="verdict-banner verdict-${verdict}" role="status">
-        <span class="verdict-icon" aria-hidden="true">${vMeta.icon}</span>
+        <span class="verdict-icon" aria-hidden="true">${icon(vMeta.iconName, { size: 24 })}</span>
         <span>${esc(verdictText)}</span>
       </div>
       ${renderReadAloudBar(lang, "b")}
@@ -738,6 +754,14 @@ function downloadDeadlineIcs(data, lang) {
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+  const calStatus = $("calendar-status");
+  if (calStatus) {
+    calStatus.textContent = t(lang, "calendarAdded");
+    calStatus.classList.add("visible");
+    if (window.gsap && !prefersReducedMotion()) {
+      window.gsap.fromTo(calStatus, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.25, clearProps: "transform,opacity" });
+    }
+  }
   announceSR(t(lang, "calendarAdded"));
 }
 
@@ -841,30 +865,43 @@ function showResult(data, { isSavedSample = false } = {}) {
     .map((p) => `<p>${esc(p)}</p>`)
     .join("");
 
-  panel.innerHTML = `
-    ${sampleBadge}
-    ${renderUrgencyBanner(data.urgency, lang)}
+  withViewTransition(() => {
+    panel.innerHTML = `
+      ${sampleBadge}
+      ${renderUrgencyBanner(data.urgency, lang)}
 
-    <div class="result-summary-block">
-      <h2 id="result-main-heading" class="result-main-heading" tabindex="-1">${esc(data.summary_one_line ?? "")}</h2>
-      ${renderDocMeta(data, lang)}
-    </div>
+      <div class="result-summary-block result-anim">
+        <h2 id="result-main-heading" class="result-main-heading" tabindex="-1">${esc(data.summary_one_line ?? "")}</h2>
+        ${renderDocMeta(data, lang)}
+      </div>
 
-    ${renderReadAloudBar(lang)}
+      ${renderReadAloudBar(lang)}
 
-    <div class="result-explanation">${explanationParas}</div>
+      <div class="result-explanation result-anim">${explanationParas}</div>
 
-    ${renderWhatTheyWant(data.what_they_want, lang)}
-    ${renderKeyFacts(data, lang)}
-    ${renderIfIgnored(data.consequence_if_ignored, lang)}
-    ${renderKeyTerms(data.key_terms, lang)}
-    ${renderExtractedPreview(data.extracted_text_preview, lang)}
-    ${renderSectionB(data, lang)}
-    ${renderAskBox(lang)}
-    ${renderBottomActions(lang)}
-  `;
+      ${renderWhatTheyWant(data.what_they_want, lang)}
+      ${renderKeyFacts(data, lang)}
+      ${renderIfIgnored(data.consequence_if_ignored, lang)}
+      ${renderKeyTerms(data.key_terms, lang)}
+      ${renderExtractedPreview(data.extracted_text_preview, lang)}
+      ${renderSectionB(data, lang)}
+      ${renderAskBox(lang)}
+      ${renderBottomActions(lang)}
+    `;
+  });
 
   bindResultActions();
+
+  if (window.gsap && !prefersReducedMotion()) {
+    window.gsap.from(".result-anim, .section-b, .ask-box", {
+      opacity: 0,
+      y: 14,
+      duration: 0.35,
+      stagger: 0.06,
+      ease: "power2.out",
+      clearProps: "transform,opacity",
+    });
+  }
 
   // Scroll and move focus to heading
   scrollToEl(panel);
@@ -983,6 +1020,21 @@ function bindResultActions() {
   });
 
   $("ask-form")?.addEventListener("submit", handleAskSubmit);
+
+  document.querySelectorAll(".action-step-check").forEach((cb) => {
+    cb.addEventListener("change", () => {
+      if (cb.checked && window.gsap && !prefersReducedMotion()) {
+        window.gsap.fromTo(cb, { scale: 0.78 }, { scale: 1, duration: 0.28, ease: "back.out(2.2)", clearProps: "transform" });
+      }
+    });
+  });
+
+  document.querySelector(".extracted-details")?.addEventListener("toggle", (e) => {
+    if (e.target.open && window.gsap && !prefersReducedMotion()) {
+      const pre = e.target.querySelector(".extracted-text");
+      if (pre) window.gsap.fromTo(pre, { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.25, clearProps: "transform,opacity" });
+    }
+  });
 
   $("start-over-btn")?.addEventListener("click", () => {
     hideResult();
@@ -1221,6 +1273,10 @@ function init() {
     applyLargeText(sessionStorage.getItem(SS_LARGE_TEXT) === "1", false);
     applyHighContrast(sessionStorage.getItem(SS_HIGH_CONTRAST) === "1", false);
   } catch {}
+
+  document.querySelectorAll("[data-icon]").forEach((el) => {
+    el.innerHTML = icon(el.getAttribute("data-icon"), { size: 22 });
+  });
 
   applyLang(state.lang);
   setLevel(state.level);

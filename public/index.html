@@ -19,8 +19,22 @@
 
     <!-- Header -->
     <header class="site-header" role="banner">
+      <div class="hero-emblem" aria-hidden="true">
+        <svg viewBox="0 0 88 64" width="88" height="64" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <rect x="6" y="12" width="58" height="42" rx="6" fill="var(--surface)" stroke="var(--primary)" stroke-width="2.5"/>
+          <path d="M8 15l27 20L62 15" stroke="var(--primary)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="62" cy="38" r="15" fill="var(--secondary)" stroke="var(--primary)" stroke-width="3"/>
+          <path d="M73 49l9 9" stroke="var(--primary)" stroke-width="3.5" stroke-linecap="round"/>
+          <path d="M56 38h12M56 43h8" stroke="var(--primary)" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </div>
       <h1 data-i18n="appName">Faham</h1>
       <p class="tagline" data-i18n="tagline">Understand any official letter in your own language.</p>
+      <ol class="steps-strip" aria-label="How Faham works" data-i18n-aria="stepsLabel">
+        <li data-i18n="step1">1. Add letter</li>
+        <li data-i18n="step2">2. Understand</li>
+        <li data-i18n="step3">3. Stay safe</li>
+      </ol>
     </header>
 
     <!-- Display accessibility toggles -->
@@ -63,17 +77,17 @@
             aria-hidden="true" tabindex="-1" />
 
           <button id="btn-camera" class="input-btn" type="button">
-            <span class="icon" aria-hidden="true">📷</span>
+            <span class="icon" data-icon="camera" aria-hidden="true"></span>
             <span data-i18n="takePhoto">Take photo</span>
           </button>
 
           <button id="btn-upload" class="input-btn" type="button">
-            <span class="icon" aria-hidden="true">📂</span>
+            <span class="icon" data-icon="upload" aria-hidden="true"></span>
             <span data-i18n="uploadFile">Upload file</span>
           </button>
 
           <button id="btn-paste" class="input-btn" type="button">
-            <span class="icon" aria-hidden="true">✏️</span>
+            <span class="icon" data-icon="clipboard-paste" aria-hidden="true"></span>
             <span data-i18n="pasteText">Paste text</span>
           </button>
         </div>
@@ -118,7 +132,13 @@
 
       <!-- Loading panel -->
       <section id="loading-panel" class="card loading-panel" aria-live="polite" aria-label="Loading" data-i18n-aria="loadingLabel">
-        <div class="spinner" role="status" aria-hidden="true"></div>
+        <div class="scan-sheet" aria-hidden="true">
+          <div class="scan-line"></div>
+          <span class="scan-text-line"></span>
+          <span class="scan-text-line"></span>
+          <span class="scan-text-line"></span>
+          <span class="scan-text-line"></span>
+        </div>
         <p id="loading-text" class="loading-text" data-i18n="reading">Reading your letter…</p>
         <button id="cancel-btn" class="cancel-btn" type="button" data-i18n="cancel">Cancel</button>
       </section>

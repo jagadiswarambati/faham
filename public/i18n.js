@@ -128,6 +128,10 @@ export const LANGS = {
     askLoading: "Checking the letter…",
     askEmpty: "Please type a question first.",
     replayIntro: "Replay intro",
+    step1: "1. Add letter",
+    step2: "2. Understand",
+    step3: "3. Stay safe",
+    stepsLabel: "How Faham works",
   },
   ms: {
     htmlLang: "ms",
@@ -250,6 +254,10 @@ export const LANGS = {
     askLoading: "Menyemak surat…",
     askEmpty: "Sila taip soalan dahulu.",
     replayIntro: "Main semula pengenalan",
+    step1: "1. Tambah surat",
+    step2: "2. Fahami",
+    step3: "3. Kekal selamat",
+    stepsLabel: "Cara Faham berfungsi",
   },
   zh: {
     htmlLang: "zh-Hans",
@@ -372,6 +380,10 @@ export const LANGS = {
     askLoading: "正在查看信件内容……",
     askEmpty: "请先输入问题。",
     replayIntro: "重播介绍",
+    step1: "1. 添加信件",
+    step2: "2. 读懂内容",
+    step3: "3. 安全应对",
+    stepsLabel: "Faham 使用步骤",
   },
   ta: {
     htmlLang: "ta",
@@ -494,6 +506,10 @@ export const LANGS = {
     askLoading: "கடிதத்தைச் சரிபார்க்கிறோம்…",
     askEmpty: "முதலில் ஒரு கேள்வியை உள்ளிடவும்.",
     replayIntro: "அறிமுகத்தை மீண்டும் இயக்கு",
+    step1: "1. கடிதம் சேர்",
+    step2: "2. புரிந்துகொள்",
+    step3: "3. பாதுகாப்பாய் இரு",
+    stepsLabel: "Faham செயல்படும் விதம்",
   },
 };
 
