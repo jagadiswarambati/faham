@@ -11,6 +11,8 @@ const port = Number(process.env.PORT) || 8080;
 
 app.use(express.json({ limit: "5mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+// Serve fictional sample texts for the "Try a sample" UI buttons
+app.use("/samples-text", express.static(path.join(__dirname, "samples-text")));
 
 app.all("/api/health", healthHandler);
 app.all("/api/analyze", analyzeHandler);

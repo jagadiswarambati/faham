@@ -1,14 +1,139 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" dir="ltr">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Faham</title>
+  <meta name="description" content="Understand any official letter, bill, or notice in your own language. Faham gives you a plain-language explanation and an authenticity check." />
+  <title>Faham — Understand any official letter</title>
+  <link rel="stylesheet" href="app.css" />
 </head>
 <body>
-  <main>
-    <h1>Faham</h1>
-    <p>Understand any official letter in your own language.</p>
-  </main>
+
+  <!-- Skip nav -->
+  <a class="skip-link" href="#main-form">Skip to main content</a>
+
+  <div class="app-wrap">
+
+    <!-- Header -->
+    <header class="site-header" role="banner">
+      <h1 data-i18n="appName">Faham</h1>
+      <p class="tagline" data-i18n="tagline">Understand any official letter in your own language.</p>
+    </header>
+
+    <!-- Language selector -->
+    <section aria-labelledby="lang-label">
+      <div id="lang-label" class="section-label" data-i18n="langLabel">Language</div>
+      <div class="lang-row" role="group" aria-labelledby="lang-label">
+        <button class="lang-btn" data-lang="en" aria-pressed="true">English</button>
+        <button class="lang-btn" data-lang="ms" aria-pressed="false">Bahasa Malaysia</button>
+        <button class="lang-btn" data-lang="zh" aria-pressed="false">中文</button>
+        <button class="lang-btn" data-lang="ta" aria-pressed="false">தமிழ்</button>
+      </div>
+    </section>
+
+    <!-- Input card -->
+    <main id="main-form">
+
+      <section id="input-section" class="card" aria-label="Upload your letter">
+
+        <!-- Input buttons -->
+        <div class="input-buttons" role="group" aria-label="Choose how to add your letter">
+
+          <!-- Hidden file inputs (outside buttons so labels work) -->
+          <input id="file-input-camera" class="file-input-hidden" type="file"
+            accept="image/*" capture="environment"
+            aria-label="Camera input" tabindex="-1" />
+          <input id="file-input-upload" class="file-input-hidden" type="file"
+            accept="image/jpeg,image/png,image/webp,application/pdf"
+            aria-label="File upload input" tabindex="-1" />
+
+          <button id="btn-camera" class="input-btn" type="button">
+            <span class="icon" aria-hidden="true">📷</span>
+            <span data-i18n="takePhoto">Take photo</span>
+          </button>
+
+          <button id="btn-upload" class="input-btn" type="button">
+            <span class="icon" aria-hidden="true">📂</span>
+            <span data-i18n="uploadFile">Upload file</span>
+          </button>
+
+          <button id="btn-paste" class="input-btn" type="button">
+            <span class="icon" aria-hidden="true">✏️</span>
+            <span data-i18n="pasteText">Paste text</span>
+          </button>
+        </div>
+
+        <!-- Paste textarea -->
+        <textarea
+          id="textarea-paste"
+          class="paste-area"
+          rows="6"
+          aria-label="Letter text"
+          data-i18n="pasteHint"
+          placeholder="Paste the letter text here…"
+        ></textarea>
+
+        <!-- File preview -->
+        <div id="file-preview" class="file-preview" aria-live="polite">
+          <img id="preview-thumb" class="preview-thumb" alt="" aria-hidden="true" />
+          <span id="preview-name" class="preview-name"></span>
+          <button id="remove-btn" class="remove-btn" type="button" data-i18n="removeFile">Remove</button>
+        </div>
+
+        <!-- Status / error message -->
+        <div id="status-msg" class="status-msg" aria-live="assertive" aria-atomic="true"></div>
+
+      </section>
+
+      <!-- Reading level -->
+      <section class="card" aria-labelledby="level-label">
+        <div id="level-label" class="section-label" data-i18n="levelLabel">Reading level</div>
+        <div class="level-row" role="group" aria-labelledby="level-label">
+          <button class="level-btn" data-level="simple" aria-pressed="true" data-i18n="levelSimple" type="button">Simple</button>
+          <button class="level-btn" data-level="very_simple" aria-pressed="false" data-i18n="levelVerySimple" type="button">Very simple</button>
+        </div>
+      </section>
+
+      <!-- Submit -->
+      <button id="submit-btn" class="submit-btn" type="button" disabled
+        data-i18n="explain" aria-describedby="status-msg">
+        Explain my letter
+      </button>
+
+      <!-- Loading panel -->
+      <section id="loading-panel" class="card loading-panel" aria-live="polite" aria-label="Loading">
+        <div class="spinner" role="status" aria-hidden="true"></div>
+        <p id="loading-text" class="loading-text" data-i18n="reading">Reading your letter…</p>
+        <button id="cancel-btn" class="cancel-btn" type="button" data-i18n="cancel">Cancel</button>
+      </section>
+
+      <!-- Try a sample -->
+      <section aria-labelledby="samples-label">
+        <div id="samples-label" class="samples-label" data-i18n="trySample">Try a sample</div>
+        <div class="sample-row" role="group" aria-labelledby="samples-label">
+          <button id="sample-btn-1" class="sample-btn" type="button" data-i18n="sample1">Utility bill</button>
+          <button id="sample-btn-2" class="sample-btn" type="button" data-i18n="sample2">Fine notice</button>
+          <button id="sample-btn-3" class="sample-btn" type="button" data-i18n="sample3">Scam message</button>
+        </div>
+      </section>
+
+      <!-- Result panel -->
+      <section id="result-panel" class="card result-panel" aria-label="Analysis result">
+        <h2 id="result-heading" class="result-heading" data-i18n="resultHeading">Here is what your letter says</h2>
+        <pre id="result-json" class="result-json" tabindex="0" aria-label="Analysis result JSON"></pre>
+        <button id="close-result-btn" class="close-result-btn" type="button" data-i18n="close">Close result</button>
+      </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="site-footer" role="contentinfo">
+      <p data-i18n="safetyLine">Faham helps you understand a letter. It is not legal or financial advice and cannot confirm who sent it.</p>
+      <p><a href="#" data-i18n="aboutLink">About &amp; privacy</a></p>
+    </footer>
+
+  </div><!-- /.app-wrap -->
+
+  <script type="module" src="app.js"></script>
 </body>
 </html>
