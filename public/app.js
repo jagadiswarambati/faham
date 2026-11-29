@@ -272,7 +272,11 @@ function renderUrgencyBanner(urgency, lang) {
 
 function renderDocMeta(data, lang) {
   const sender = data.sender?.name ? esc(data.sender.name) : null;
-  const docType = data.doc_type ? esc(data.doc_type.replace(/_/g, " ")) : null;
+  const docTypesMap = t(lang, "docTypes");
+  const rawType = data.doc_type;
+  const docType = rawType
+    ? esc((typeof docTypesMap === "object" && docTypesMap[rawType]) || rawType.replace(/_/g, " "))
+    : null;
   if (!sender && !docType) return "";
   const parts = [];
   if (sender) parts.push(`<span class="meta-item"><span class="meta-key">${esc(t(lang, "senderLabel"))}:</span> ${sender}</span>`);
@@ -1009,6 +1013,11 @@ function init() {
     const btn = $("about-toggle-btn");
     btn.setAttribute("aria-expanded", "false");
     btn.focus();
+  });
+  $("about-panel")?.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+      $("about-close-btn")?.click();
+    }
   });
 
   $("toggle-large-text")?.addEventListener("click", () => {
