@@ -259,10 +259,10 @@ function resetInput() {
 
 function withViewTransition(fn) {
   if (typeof document.startViewTransition === "function" && !prefersReducedMotion()) {
-    document.startViewTransition(fn);
-  } else {
-    fn();
+    return document.startViewTransition(fn);
   }
+  fn();
+  return null;
 }
 
 function setLoadingState(loading) {
@@ -894,18 +894,18 @@ async function shareWithFamily(data, lang) {
   const win = window.open(waUrl, "_blank", "noopener,noreferrer");
   if (win) return;
 
-  // Fallback to copy-to-clipboard if popup blocked or unavailable
+  // Fallback to copy-to-clipboard + direct link if popup blocked
   const statusEl = $("family-share-status");
   try {
     await navigator.clipboard.writeText(text);
     if (statusEl) {
-      statusEl.textContent = t(lang, "familyCopied");
+      statusEl.innerHTML = `${esc(t(lang, "familyCopied"))} <a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`;
       statusEl.classList.add("visible");
     }
     announceSR(t(lang, "familyCopied"));
   } catch {
     if (statusEl) {
-      statusEl.textContent = text;
+      statusEl.innerHTML = `<a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer">WhatsApp</a>`;
       statusEl.classList.add("visible");
     }
   }
@@ -952,7 +952,26 @@ function showResult(data, { isSavedSample = false } = {}) {
     .map((p) => `<p>${esc(p)}</p>`)
     .join("");
 
-  withViewTransition(() => {
+  const runAnimationsAndFocus = () => {
+    if (window.gsap && !prefersReducedMotion()) {
+      window.gsap.from(".result-anim, .section-b, .ask-box", {
+        opacity: 0,
+        y: 14,
+        duration: 0.35,
+        stagger: 0.06,
+        ease: "power2.out",
+        clearProps: "transform,opacity",
+      });
+    }
+    scrollToEl(panel);
+    announceSR(t(lang, "analysisDone"));
+    setTimeout(() => {
+      const h = $("result-main-heading");
+      if (h) h.focus();
+    }, prefersReducedMotion() ? 0 : 350);
+  };
+
+  const vt = withViewTransition(() => {
     panel.innerHTML = `
       ${sampleBadge}
       ${renderUrgencyBanner(data.urgency, lang)}
@@ -975,28 +994,14 @@ function showResult(data, { isSavedSample = false } = {}) {
       ${renderAskBox(lang)}
       ${renderBottomActions(lang)}
     `;
+    bindResultActions();
   });
 
-  bindResultActions();
-
-  if (window.gsap && !prefersReducedMotion()) {
-    window.gsap.from(".result-anim, .section-b, .ask-box", {
-      opacity: 0,
-      y: 14,
-      duration: 0.35,
-      stagger: 0.06,
-      ease: "power2.out",
-      clearProps: "transform,opacity",
-    });
+  if (vt?.updateCallbackDone) {
+    vt.updateCallbackDone.then(runAnimationsAndFocus).catch(runAnimationsAndFocus);
+  } else {
+    runAnimationsAndFocus();
   }
-
-  // Scroll and move focus to heading
-  scrollToEl(panel);
-  announceSR(t(lang, "analysisDone"));
-  setTimeout(() => {
-    const h = $("result-main-heading");
-    if (h) h.focus();
-  }, prefersReducedMotion() ? 0 : 350);
 }
 
 function renderAskBox(lang) {
