@@ -15,6 +15,26 @@ app.use(express.static(path.join(__dirname, "public")));
 app.all("/api/health", healthHandler);
 app.all("/api/analyze", analyzeHandler);
 
+app.use((err, req, res, next) => {
+  if (err?.type === "entity.too.large") {
+    return res.status(413).json({
+      error: {
+        code: "PAYLOAD_TOO_LARGE",
+        message: "This upload is too large (limit 4 MB). Please use a smaller photo or paste the text."
+      }
+    });
+  }
+  if (err instanceof SyntaxError && err.status === 400 && "body" in err) {
+    return res.status(400).json({
+      error: {
+        code: "INVALID_JSON",
+        message: "We could not read your request. Please try again."
+      }
+    });
+  }
+  return next(err);
+});
+
 app.listen(port, () => {
   console.log(`Faham local server listening on http://localhost:${port}`);
 });
