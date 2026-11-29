@@ -5,9 +5,9 @@ import { LANGS, t } from "./i18n.js";
 const state = {
   lang: "en",
   level: "simple",
-  inputMode: null,   // "photo" | "upload" | "paste"
-  file: null,        // File object (image or PDF)
-  imageBase64: null, // already-compressed base64 string (no data: prefix)
+  inputMode: null,
+  file: null,
+  imageBase64: null,
   mimeType: null,
   text: "",
   loading: false,
@@ -21,9 +21,26 @@ const JPEG_Q = 0.85;
 const MAX_BODY_BYTES = 4_300_000;
 const MAX_PDF_BYTES = 3 * 1024 * 1024;
 
-function today() {
+function todayISO() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
+/* Days between today (local midnight) and an ISO date string */
+function daysFromToday(iso) {
+  const now = new Date();
+  now.setHours(0, 0, 0, 0);
+  const due = new Date(iso + "T00:00:00");
+  return Math.round((due - now) / 86_400_000);
+}
+
+/* Escape text for safe innerHTML insertion */
+function esc(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
 }
 
 /* Downscale an image File to max 1600px JPEG and return base64 (no data: prefix) */
@@ -42,16 +59,12 @@ function downscaleImage(file) {
       const canvas = document.createElement("canvas");
       canvas.width = width;
       canvas.height = height;
-      const ctx = canvas.getContext("2d");
-      ctx.drawImage(img, 0, 0, width, height);
+      canvas.getContext("2d").drawImage(img, 0, 0, width, height);
       canvas.toBlob(
         (blob) => {
           if (!blob) return reject(new Error("Canvas toBlob failed"));
           const reader = new FileReader();
-          reader.onload = (e) => {
-            const b64 = e.target.result.split(",")[1];
-            resolve(b64);
-          };
+          reader.onload = (e) => resolve(e.target.result.split(",")[1]);
           reader.onerror = reject;
           reader.readAsDataURL(blob);
         },
@@ -64,7 +77,6 @@ function downscaleImage(file) {
   });
 }
 
-/* Read a File as base64 (no data: prefix) */
 function readFileAsBase64(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
@@ -81,7 +93,6 @@ function applyLang(lang) {
   document.documentElement.dir = L.dir ?? "ltr";
   document.title = "Faham — " + L.tagline;
 
-  // Update all data-i18n elements
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     const key = el.getAttribute("data-i18n");
     const val = t(lang, key);
@@ -92,12 +103,10 @@ function applyLang(lang) {
     }
   });
 
-  // aria-labels
   document.querySelectorAll("[data-i18n-aria]").forEach((el) => {
     el.setAttribute("aria-label", t(lang, el.getAttribute("data-i18n-aria")));
   });
 
-  // Lang buttons pressed state
   document.querySelectorAll(".lang-btn").forEach((btn) => {
     btn.setAttribute("aria-pressed", String(btn.dataset.lang === lang));
   });
@@ -133,14 +142,8 @@ function showFilePreview(name, objectUrl) {
   const preview = $("file-preview");
   const thumb = $("preview-thumb");
   $("preview-name").textContent = name;
-
-  if (objectUrl) {
-    thumb.src = objectUrl;
-    thumb.classList.add("visible");
-  } else {
-    thumb.src = "";
-    thumb.classList.remove("visible");
-  }
+  if (objectUrl) { thumb.src = objectUrl; thumb.classList.add("visible"); }
+  else { thumb.src = ""; thumb.classList.remove("visible"); }
   preview.classList.add("visible");
 }
 
@@ -158,7 +161,6 @@ function resetInput() {
   state.mimeType = null;
   state.text = "";
   state.inputMode = null;
-
   $("textarea-paste").value = "";
   $("textarea-paste").classList.remove("visible");
   $("file-input-camera").value = "";
@@ -175,22 +177,239 @@ function setLoadingState(loading) {
   $("submit-btn").disabled = loading;
 }
 
-function showResult(data) {
-  $("result-panel").classList.add("visible");
-  $("result-json").textContent = JSON.stringify(data, null, 2);
-  $("result-heading").textContent = t(state.lang, "resultHeading");
-  $("close-result-btn").textContent = t(state.lang, "close");
-  $("result-panel").scrollIntoView({ behavior: "smooth", block: "start" });
-}
-
 function hideResult() {
   $("result-panel").classList.remove("visible");
+  $("result-panel").innerHTML = "";
+}
+
+/* ── Result renderer ── */
+function dueLabel(iso, lang) {
+  const days = daysFromToday(iso);
+  if (days === 0) return t(lang, "dueToday");
+  if (days === 1) return t(lang, "dueInOne");
+  if (days === -1) return t(lang, "overdueByOne");
+  if (days > 1) return t(lang, "dueIn").replace("{n}", days);
+  return t(lang, "overdueBy").replace("{n}", Math.abs(days));
+}
+
+function dueCssClass(iso) {
+  const days = daysFromToday(iso);
+  if (days < 0) return "overdue";
+  if (days <= 3) return "urgent";
+  if (days <= 7) return "soon";
+  return "";
+}
+
+function renderUrgencyBanner(urgency, lang) {
+  const level = urgency?.level ?? "green";
+  const icons = t(lang, "urgencyIcon");
+  const icon = icons[level] ?? "🟢";
+  const labels = { green: t(lang, "urgencyGreen"), amber: t(lang, "urgencyAmber"), red: t(lang, "urgencyRed") };
+  const label = labels[level] ?? labels.green;
+  const reason = esc(urgency?.reason ?? "");
+  return `
+    <div class="urgency-banner urgency-${level}" role="status" aria-label="${esc(label)}">
+      <span class="urgency-icon" aria-hidden="true">${icon}</span>
+      <div class="urgency-text">
+        <strong class="urgency-label">${esc(label)}</strong>
+        ${reason ? `<span class="urgency-reason"> — ${reason}</span>` : ""}
+      </div>
+    </div>`;
+}
+
+function renderDocMeta(data, lang) {
+  const sender = data.sender?.name ? esc(data.sender.name) : null;
+  const docType = data.doc_type ? esc(data.doc_type.replace(/_/g, " ")) : null;
+  if (!sender && !docType) return "";
+  const parts = [];
+  if (sender) parts.push(`<span class="meta-item"><span class="meta-key">${esc(t(lang, "senderLabel"))}:</span> ${sender}</span>`);
+  if (docType) parts.push(`<span class="meta-item"><span class="meta-key">${esc(t(lang, "docTypeLabel"))}:</span> ${docType}</span>`);
+  return `<p class="result-doc-meta">${parts.join(" &nbsp;·&nbsp; ")}</p>`;
+}
+
+function renderWhatTheyWant(items, lang) {
+  if (!items?.length) return "";
+  const lis = items.map((s) => `<li>${esc(s)}</li>`).join("");
+  return `
+    <section class="result-section" aria-labelledby="want-heading">
+      <h3 id="want-heading" class="result-section-heading">${esc(t(lang, "whatTheyWant"))}</h3>
+      <ul class="want-list">${lis}</ul>
+    </section>`;
+}
+
+function renderKeyFacts(data, lang) {
+  const rows = [];
+  const amount = data.amount;
+  if (amount && (amount.value !== null || amount.label)) {
+    const val = amount.value !== null ? `${amount.currency ?? ""} ${amount.value}`.trim() : "";
+    const label = amount.label ? ` (${esc(amount.label)})` : "";
+    rows.push(`<div class="key-fact-row">
+      <span class="key-fact-label">${esc(t(lang, "amountLabel"))}</span>
+      <span class="key-fact-value amount-value">${esc(val)}${label}</span>
+    </div>`);
+  }
+  const dl = data.deadline;
+  if (dl) {
+    const dateText = esc(dl.text ?? dl.iso ?? "");
+    let daysHtml = "";
+    if (dl.iso) {
+      const css = dueCssClass(dl.iso);
+      daysHtml = `<span class="days-badge ${css}">${esc(dueLabel(dl.iso, lang))}</span>`;
+    }
+    const ambig = dl.ambiguous
+      ? `<p class="ambiguous-note">${esc(t(lang, "ambiguousDate"))}</p>` : "";
+    rows.push(`<div class="key-fact-row">
+      <span class="key-fact-label">${esc(t(lang, "deadlineLabel"))}</span>
+      <span class="key-fact-value">${dateText} ${daysHtml}</span>
+      ${ambig}
+    </div>`);
+  }
+  if (!rows.length) return "";
+  return `
+    <section class="result-section result-key-facts" aria-labelledby="facts-heading">
+      <h3 id="facts-heading" class="result-section-heading">${esc(t(lang, "keyFacts"))}</h3>
+      ${rows.join("")}
+    </section>`;
+}
+
+function renderIfIgnored(text, lang) {
+  if (!text) return "";
+  return `
+    <section class="result-section result-if-ignored" aria-labelledby="ignored-heading">
+      <h3 id="ignored-heading" class="result-section-heading">${esc(t(lang, "ifIgnored"))}</h3>
+      <p>${esc(text)}</p>
+    </section>`;
+}
+
+function renderKeyTerms(terms, lang) {
+  if (!terms?.length) return "";
+  const rows = terms.map((kt) => `
+    <div class="term-row">
+      <dt class="term-word">${esc(kt.term)}</dt>
+      <dd class="term-meaning">${esc(kt.meaning)}</dd>
+    </div>`).join("");
+  return `
+    <section class="result-section" aria-labelledby="terms-heading">
+      <h3 id="terms-heading" class="result-section-heading">${esc(t(lang, "wordsExplained"))}</h3>
+      <dl class="terms-list">${rows}</dl>
+    </section>`;
+}
+
+function renderExtractedPreview(preview, lang) {
+  if (!preview) return "";
+  return `
+    <details class="extracted-details">
+      <summary class="extracted-summary">${esc(t(lang, "whatWasRead"))}</summary>
+      <pre class="extracted-text">${esc(preview)}</pre>
+      <p class="retake-link">
+        <a href="#main-form" id="retake-link">${esc(t(lang, "retakeLink"))}</a>
+      </p>
+    </details>`;
+}
+
+function renderBottomActions(lang) {
+  return `
+    <div class="result-actions">
+      <button id="start-over-btn" class="action-btn action-btn-secondary" type="button">
+        ${esc(t(lang, "startOver"))}
+      </button>
+      <button id="change-lang-btn" class="action-btn action-btn-primary" type="button">
+        ${esc(t(lang, "changeLang"))}
+      </button>
+    </div>`;
+}
+
+function renderUnreadable(data, lang) {
+  const note = esc(data.notes_for_user ?? "");
+  return `
+    <div class="result-unreadable" role="alert">
+      <div class="urgency-banner urgency-green">
+        <span class="urgency-icon" aria-hidden="true">📄</span>
+        <strong class="urgency-label">${esc(t(lang, "unreadableHeading"))}</strong>
+      </div>
+      ${note ? `<p class="result-note">${note}</p>` : ""}
+      <p class="retake-tips">${esc(t(lang, "retakeTips"))}</p>
+      ${renderBottomActions(lang)}
+    </div>`;
+}
+
+function showResult(data) {
+  const lang = state.lang;
+  const panel = $("result-panel");
+  panel.innerHTML = "";
+  panel.classList.add("visible");
+
+  if (!data.is_readable_document) {
+    panel.innerHTML = renderUnreadable(data, lang);
+    bindResultActions();
+    panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    panel.querySelector("[role='alert']")?.focus();
+    return;
+  }
+
+  // Build HTML for readable document
+  const explanationParas = (data.plain_explanation ?? "")
+    .split(/\n+/)
+    .filter(Boolean)
+    .map((p) => `<p>${esc(p)}</p>`)
+    .join("");
+
+  panel.innerHTML = `
+    ${renderUrgencyBanner(data.urgency, lang)}
+
+    <div class="result-summary-block">
+      <h2 id="result-main-heading" class="result-main-heading" tabindex="-1">${esc(data.summary_one_line ?? "")}</h2>
+      ${renderDocMeta(data, lang)}
+    </div>
+
+    <div class="result-explanation">${explanationParas}</div>
+
+    ${renderWhatTheyWant(data.what_they_want, lang)}
+    ${renderKeyFacts(data, lang)}
+    ${renderIfIgnored(data.consequence_if_ignored, lang)}
+    ${renderKeyTerms(data.key_terms, lang)}
+    ${renderExtractedPreview(data.extracted_text_preview, lang)}
+    ${renderBottomActions(lang)}
+  `;
+
+  bindResultActions();
+
+  // Scroll and move focus to heading
+  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  setTimeout(() => {
+    const h = $("result-main-heading");
+    if (h) h.focus();
+  }, 350);
+}
+
+function bindResultActions() {
+  $("start-over-btn")?.addEventListener("click", () => {
+    hideResult();
+    resetInput();
+    $("input-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => $("btn-camera")?.focus(), 350);
+  });
+
+  $("change-lang-btn")?.addEventListener("click", () => {
+    hideResult();
+    // Scroll to language selector and focus first lang button
+    document.querySelector(".lang-row")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => document.querySelector(".lang-btn")?.focus(), 350);
+  });
+
+  // Retake link scrolls back to form
+  $("retake-link")?.addEventListener("click", (e) => {
+    e.preventDefault();
+    hideResult();
+    resetInput();
+    $("input-section").scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => $("btn-camera")?.focus(), 350);
+  });
 }
 
 /* ── File handling ── */
 async function handleFile(file) {
   clearStatus();
-
   const isImage = file.type.startsWith("image/");
   const isPdf = file.type === "application/pdf";
 
@@ -198,43 +417,28 @@ async function handleFile(file) {
     showStatus(t(state.lang, "unsupportedType"));
     return;
   }
-
   if (isPdf) {
-    if (file.size > MAX_PDF_BYTES) {
-      showStatus(t(state.lang, "pdfTooLarge"));
-      return;
-    }
+    if (file.size > MAX_PDF_BYTES) { showStatus(t(state.lang, "pdfTooLarge")); return; }
     try {
-      const b64 = await readFileAsBase64(file);
-      state.imageBase64 = b64;
+      state.imageBase64 = await readFileAsBase64(file);
       state.mimeType = "application/pdf";
       state.file = file;
       showFilePreview(file.name, null);
       updateSubmitBtn();
-    } catch {
-      showStatus(t(state.lang, "fileTooLarge"));
-    }
+    } catch { showStatus(t(state.lang, "fileTooLarge")); }
     return;
   }
-
-  // Image: downscale to 1600px JPEG
   try {
     const b64 = await downscaleImage(file);
-    // Safety check: 3/4 of base64 chars ≈ bytes
-    const approxBytes = Math.ceil((b64.length * 3) / 4);
-    if (approxBytes > MAX_BODY_BYTES - 10_000) {
-      showStatus(t(state.lang, "fileTooLarge"));
-      return;
+    if (Math.ceil((b64.length * 3) / 4) > MAX_BODY_BYTES - 10_000) {
+      showStatus(t(state.lang, "fileTooLarge")); return;
     }
     state.imageBase64 = b64;
     state.mimeType = "image/jpeg";
     state.file = file;
-    // Show thumbnail from original File (before downscale)
     showFilePreview(file.name, URL.createObjectURL(file));
     updateSubmitBtn();
-  } catch {
-    showStatus(t(state.lang, "fileTooLarge"));
-  }
+  } catch { showStatus(t(state.lang, "fileTooLarge")); }
 }
 
 /* ── Submit ── */
@@ -244,8 +448,7 @@ async function handleSubmit() {
 
   const text = state.text.trim();
   if (!state.imageBase64 && !text) {
-    showStatus(t(state.lang, "noInput"));
-    return;
+    showStatus(t(state.lang, "noInput")); return;
   }
 
   const ctrl = new AbortController();
@@ -253,22 +456,11 @@ async function handleSubmit() {
   setLoadingState(true);
   $("loading-text").textContent = t(state.lang, "reading");
 
-  const TIMEOUT_MS = 25_000;
-  const timer = setTimeout(() => ctrl.abort("timeout"), TIMEOUT_MS);
-
+  const timer = setTimeout(() => ctrl.abort("timeout"), 25_000);
   try {
-    const body = {
-      language: state.lang,
-      level: state.level,
-      today: today(),
-    };
-    if (state.imageBase64) {
-      body.image_base64 = state.imageBase64;
-      body.mime_type = state.mimeType;
-    }
-    if (text) {
-      body.text = text;
-    }
+    const body = { language: state.lang, level: state.level, today: todayISO() };
+    if (state.imageBase64) { body.image_base64 = state.imageBase64; body.mime_type = state.mimeType; }
+    if (text) body.text = text;
 
     const res = await fetch("/api/analyze", {
       method: "POST",
@@ -279,10 +471,8 @@ async function handleSubmit() {
 
     clearTimeout(timer);
     const json = await res.json();
-
     if (!res.ok) {
-      const msg = json?.error?.message ?? t(state.lang, "errorPrefix") + " " + res.status;
-      showStatus(msg);
+      showStatus(json?.error?.message ?? t(state.lang, "errorPrefix") + " " + res.status);
     } else {
       showResult(json);
     }
@@ -322,84 +512,36 @@ async function loadSample(filename) {
 
 /* ── Wire up events ── */
 function init() {
-  /* Language buttons */
   document.querySelectorAll(".lang-btn").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      state.lang = btn.dataset.lang;
-      applyLang(state.lang);
-    });
+    btn.addEventListener("click", () => { state.lang = btn.dataset.lang; applyLang(state.lang); });
   });
 
-  /* Level buttons */
   document.querySelectorAll(".level-btn").forEach((btn) => {
     btn.addEventListener("click", () => setLevel(btn.dataset.level));
   });
 
-  /* Take photo */
-  $("btn-camera").addEventListener("click", () => {
-    resetInput();
-    state.inputMode = "photo";
-    $("file-input-camera").click();
-  });
+  $("btn-camera").addEventListener("click", () => { resetInput(); state.inputMode = "photo"; $("file-input-camera").click(); });
+  $("file-input-camera").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) handleFile(f); });
 
-  $("file-input-camera").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (file) handleFile(file);
-  });
+  $("btn-upload").addEventListener("click", () => { resetInput(); state.inputMode = "upload"; $("file-input-upload").click(); });
+  $("file-input-upload").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) handleFile(f); });
 
-  /* Upload file */
-  $("btn-upload").addEventListener("click", () => {
-    resetInput();
-    state.inputMode = "upload";
-    $("file-input-upload").click();
-  });
-
-  $("file-input-upload").addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (file) handleFile(file);
-  });
-
-  /* Paste text */
   $("btn-paste").addEventListener("click", () => {
-    resetInput();
-    state.inputMode = "paste";
+    resetInput(); state.inputMode = "paste";
     const ta = $("textarea-paste");
     ta.classList.add("visible");
     ta.focus();
   });
 
-  $("textarea-paste").addEventListener("input", (e) => {
-    state.text = e.target.value;
-    updateSubmitBtn();
-  });
-
-  /* Remove file */
-  $("remove-btn").addEventListener("click", () => {
-    resetInput();
-    updateSubmitBtn();
-  });
-
-  /* Submit */
+  $("textarea-paste").addEventListener("input", (e) => { state.text = e.target.value; updateSubmitBtn(); });
+  $("remove-btn").addEventListener("click", () => { resetInput(); updateSubmitBtn(); });
   $("submit-btn").addEventListener("click", handleSubmit);
+  $("cancel-btn").addEventListener("click", () => { if (state.abortController) state.abortController.abort(); });
 
-  /* Cancel */
-  $("cancel-btn").addEventListener("click", () => {
-    if (state.abortController) state.abortController.abort();
-  });
-
-  /* Close result */
-  $("close-result-btn").addEventListener("click", () => {
-    hideResult();
-    // Scroll back to top of form
-    $("input-section").scrollIntoView({ behavior: "smooth", block: "start" });
-  });
-
-  /* Sample buttons */
   $("sample-btn-1").addEventListener("click", () => loadSample("utility-reminder.txt"));
   $("sample-btn-2").addEventListener("click", () => loadSample("fine-notice.txt"));
   $("sample-btn-3").addEventListener("click", () => loadSample("scam-threat.txt"));
 
-  /* Initial render */
   applyLang(state.lang);
   setLevel(state.level);
   updateSubmitBtn();

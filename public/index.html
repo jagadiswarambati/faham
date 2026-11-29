@@ -117,12 +117,8 @@
         </div>
       </section>
 
-      <!-- Result panel -->
-      <section id="result-panel" class="card result-panel" aria-label="Analysis result">
-        <h2 id="result-heading" class="result-heading" data-i18n="resultHeading">Here is what your letter says</h2>
-        <pre id="result-json" class="result-json" tabindex="0" aria-label="Analysis result JSON"></pre>
-        <button id="close-result-btn" class="close-result-btn" type="button" data-i18n="close">Close result</button>
-      </section>
+      <!-- Result panel — filled dynamically by app.js -->
+      <section id="result-panel" class="result-panel" aria-label="Analysis result" aria-live="polite"></section>
 
     </main>
 
