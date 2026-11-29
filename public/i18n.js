@@ -132,6 +132,8 @@ export const LANGS = {
     step2: "2. Understand",
     step3: "3. Stay safe",
     stepsLabel: "How Faham works",
+    fromYourLetter: "From your letter:",
+    doubleCheckTag: "Please double-check this",
   },
   ms: {
     htmlLang: "ms",
@@ -258,6 +260,8 @@ export const LANGS = {
     step2: "2. Fahami",
     step3: "3. Kekal selamat",
     stepsLabel: "Cara Faham berfungsi",
+    fromYourLetter: "Daripada surat anda:",
+    doubleCheckTag: "Sila semak semula",
   },
   zh: {
     htmlLang: "zh-Hans",
@@ -384,6 +388,8 @@ export const LANGS = {
     step2: "2. 读懂内容",
     step3: "3. 安全应对",
     stepsLabel: "Faham 使用步骤",
+    fromYourLetter: "信件原文：",
+    doubleCheckTag: "请再次核实",
   },
   ta: {
     htmlLang: "ta",
@@ -510,6 +516,8 @@ export const LANGS = {
     step2: "2. புரிந்துகொள்",
     step3: "3. பாதுகாப்பாய் இரு",
     stepsLabel: "Faham செயல்படும் விதம்",
+    fromYourLetter: "உங்கள் கடிதத்திலிருந்து:",
+    doubleCheckTag: "தயவுசெய்து இதைச் சரிபாருங்கள்",
   },
 };
 

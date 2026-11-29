@@ -51,6 +51,18 @@ function isValidDateString(str) {
   return dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
 }
 
+function normalizeForQuoteMatch(str) {
+  return String(str || "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+function verifyFactConfidence(obj, haystackNorm) {
+  if (!obj || typeof obj !== "object") return;
+  const quoteNorm = normalizeForQuoteMatch(obj.source_quote);
+  if (!quoteNorm || !haystackNorm || !haystackNorm.includes(quoteNorm)) {
+    obj.confidence = "low";
+  }
+}
+
 export default async function handler(req, res) {
   if (req.method !== "POST") {
     return sendError(res, 405, "METHOD_NOT_ALLOWED", "Please send a POST request to analyze a document.");
@@ -171,6 +183,12 @@ export default async function handler(req, res) {
       level,
       today
     });
+    const haystackNorm = normalizeForQuoteMatch(
+      [cleanText, data.extracted_text_preview].filter(Boolean).join(" ")
+    );
+    verifyFactConfidence(data.sender, haystackNorm);
+    verifyFactConfidence(data.amount, haystackNorm);
+    verifyFactConfidence(data.deadline, haystackNorm);
     return res.status(200).json(data);
   } catch (err) {
     if (err?.code === "SERVER_CONFIG_ERROR") {

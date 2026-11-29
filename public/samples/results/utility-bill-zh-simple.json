@@ -3,69 +3,75 @@
   "doc_type": "utility_bill",
   "sender": {
     "name": "SYARIKAT BEKALAN KUASA CONTOH SDN BHD",
-    "claimed_contact": null
+    "claimed_contact": null,
+    "source_quote": "SYARIKAT BEKALAN KUASA CONTOH SDN BHD",
+    "confidence": "high"
   },
-  "summary_one_line": "这是一张电费催缴通知单，要求缴纳未付的电费。",
-  "plain_explanation": "这是电力公司寄出的电费催缴通知。通知显示您2026年11月份的电费尚未缴纳，总金额为 RM 184.50。请在2026年12月12日之前，通过您平时使用的网上银行或授权缴费柜台完成付款。如果在截止日期前未付款，可能会被收取滞纳金或面临临时断电。如果您已经付款，可以忽略此通知。",
+  "summary_one_line": "这是一张电力公司发出的电费催缴通知单，提醒缴付电费。",
+  "plain_explanation": "这是一封电费催缴通知。通知显示您2026年11月份的电费尚未缴纳，需支付金额为 RM 184.50。请在 2026年12月12日 之前通过您常用的网上银行或授权柜台完成缴费，以免产生额外滞纳金或面临暂停供电。如果您已经付款，可以忽略此通知。",
   "what_they_want": [
-    "在2026年12月12日前支付未结清的电费金额 RM 184.50。"
+    "在 2026年12月12日 前支付未缴的电费 RM 184.50。"
   ],
   "amount": {
     "value": 184.5,
     "currency": "MYR",
-    "label": "Total Amount Due"
+    "label": "Total Amount Due",
+    "source_quote": "Total Amount Due: RM 184.50",
+    "confidence": "high"
   },
   "deadline": {
     "iso": "2026-12-12",
     "text": "12/12/2026",
-    "ambiguous": false
+    "ambiguous": false,
+    "source_quote": "Payment Due Date: 12/12/2026",
+    "confidence": "high"
   },
-  "consequence_if_ignored": "可能会被收取滞纳金，并且电力供应可能会被临时中断。",
+  "consequence_if_ignored": "可能会被收取延迟付款滞纳金，并可能被暂停供电。",
   "urgency": {
     "level": "amber",
-    "reason": "需要缴纳电费且有明确的缴费截止日期。"
+    "reason": "需要在指定截止日期前完成缴费，以避免产生额外费用或被中断供电。"
   },
   "key_terms": [
     {
       "term": "Reminder Notice",
-      "meaning": "催缴通知，提醒您有尚未缴纳的账单。"
+      "meaning": "催缴通知，提醒您有未缴清的账单。"
     },
     {
       "term": "Total Amount Due",
-      "meaning": "应付总金额，即您需要缴纳的总数。"
+      "meaning": "应付总金额，即您需要缴纳的费用。"
     },
     {
       "term": "Payment Due Date",
-      "meaning": "付款截止日期，需在此日期前缴清费用。"
+      "meaning": "缴费截止日期，必须在此日期或之前完成付款。"
     },
     {
-      "term": "Temporary Disconnection",
-      "meaning": "临时中断供应，即暂时切断电源。"
+      "term": "Disconnection of supply",
+      "meaning": "暂停供电，即切断电力供应。"
     }
   ],
   "authenticity": {
     "verdict": "looks_consistent",
     "red_flags": [],
     "reassuring_signs": [
-      "指引用户通过常用的网上银行或官方授权柜台缴费，没有要求私下转账。",
-      "未索取敏感个人信息（如密码、OTP或完整身份证号）。"
+      "指引用户使用平时常用的网上银行或官方授权柜台缴费，未要求转账至私人账户。",
+      "无急迫威胁语气或要求个人敏感信息的行为。"
     ],
-    "how_to_verify": "请自行通过官方电费账单或自行搜索官方网站上的客服电话进行核实，切勿点击任何不明链接或拨打未经核实的电话。"
+    "how_to_verify": "请自行通过您平时的电力公司官方App、旧账单上的官方联系方式或官方网站进行核对和缴费。"
   },
   "action_plan": [
     {
-      "step": "确认缴费记录",
-      "detail": "检查您的银行记录，确认是否已在近期支付过这笔电费。"
+      "step": "核对账单信息",
+      "detail": "检查账单上的账号（1000-0045-8821）是否与您家里的电费账号一致。"
     },
     {
-      "step": "按时缴纳费用",
-      "detail": "如未缴纳，请在2026年12月12日前，通过您常用的网上银行或官方授权柜台支付 RM 184.50。"
+      "step": "确认是否已付款",
+      "detail": "如果您近期已经支付过该笔费用，可以忽略此通知。"
     },
     {
-      "step": "保存缴费凭证",
-      "detail": "完成付款后，请保留转账或缴费收据以便查验。"
+      "step": "安全缴费",
+      "detail": "通过您常用的网上银行或官方授权柜台在 2026-12-12 前完成支付。"
     }
   ],
-  "extracted_text_preview": "SAMPLE - FICTIONAL\nSYARIKAT BEKALAN KUASA CONTOH SDN BHD\nReminder Notice - Electricity Account\nAccount Number: 1000-0045-8821\nBilling Period: 01/11/2026 - 30/11/2026\nStatement Date: 01/12/2026\nDear Account Holder,\nYour electricity bill for November 2026 remains unpaid.\nTotal Amount Due: RM 184.50\nPayment Due Date: 12/12/2026\nPlease pay through your usual online banking bill payment or an authorise",
+  "extracted_text_preview": "SAMPLE - FICTIONAL\nSYARIKAT BEKALAN KUASA CONTOH SDN BHD\nReminder Notice - Electricity Account\nAccount Number: 1000-0045-8821\nBilling Period: 01/11/2026 - 30/11/2026\nStatement Date: 01/12/2026\nDear Account Holder,\nYour electricity bill for November 2026 remains unpaid.\nTotal Amount Due: RM 184.50\nPayment Due Date: 12/12/2026",
   "notes_for_user": null
 }

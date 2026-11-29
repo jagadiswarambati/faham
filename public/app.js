@@ -285,6 +285,18 @@ function renderUrgencyBanner(urgency, lang) {
     </div>`;
 }
 
+function renderTrustMeta(obj, lang) {
+  if (!obj) return "";
+  const quoteHtml = obj.source_quote
+    ? `<span class="fact-quote">${esc(t(lang, "fromYourLetter"))} “${esc(obj.source_quote)}”</span>`
+    : "";
+  const needsCheck = obj.confidence === "medium" || obj.confidence === "low";
+  const tagHtml = needsCheck
+    ? `<span class="confidence-tag">${icon("triangle-alert", { size: 14 })}<span>${esc(t(lang, "doubleCheckTag"))}</span></span>`
+    : "";
+  return quoteHtml + tagHtml;
+}
+
 function renderDocMeta(data, lang) {
   const sender = data.sender?.name ? esc(data.sender.name) : null;
   const docTypesMap = t(lang, "docTypes");
@@ -296,7 +308,8 @@ function renderDocMeta(data, lang) {
   const parts = [];
   if (sender) parts.push(`<span class="meta-item"><span class="meta-key">${esc(t(lang, "senderLabel"))}:</span> ${sender}</span>`);
   if (docType) parts.push(`<span class="meta-item"><span class="meta-key">${esc(t(lang, "docTypeLabel"))}:</span> ${docType}</span>`);
-  return `<p class="result-doc-meta">${parts.join(" &nbsp;·&nbsp; ")}</p>`;
+  const senderTrust = sender ? renderTrustMeta(data.sender, lang) : "";
+  return `<p class="result-doc-meta">${parts.join(" &nbsp;·&nbsp; ")}${senderTrust}</p>`;
 }
 
 function renderWhatTheyWant(items, lang) {
@@ -318,6 +331,7 @@ function renderKeyFacts(data, lang) {
     tiles.push(`<div class="key-fact-tile">
       <span class="key-fact-label">${esc(t(lang, "amountLabel"))}</span>
       <span class="key-fact-value amount-value">${esc(val)}${label}</span>
+      ${renderTrustMeta(amount, lang)}
     </div>`);
   }
   const dl = data.deadline;
@@ -327,6 +341,7 @@ function renderKeyFacts(data, lang) {
     tiles.push(`<div class="key-fact-tile">
       <span class="key-fact-label">${esc(t(lang, "deadlineLabel"))}</span>
       <span class="key-fact-value">${dateText}</span>
+      ${renderTrustMeta(dl, lang)}
     </div>`);
     if (dl.iso) {
       const css = dueCssClass(dl.iso);
