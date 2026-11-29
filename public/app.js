@@ -33,6 +33,7 @@ let lastResultData = null;
 let currentAudio = null;
 let currentAudioUrl = null;
 let ttsAbortController = null;
+let activeUtterance = null;
 
 function prefersReducedMotion() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -475,17 +476,41 @@ function findMatchingVoice(speechLang) {
 export async function speak(text, lang) {
   const voice = findMatchingVoice(lang);
   if (voice && typeof SpeechSynthesisUtterance !== "undefined") {
-    return new Promise((resolve) => {
+    const res = await new Promise((resolve) => {
+      let settled = false;
+      const done = (val) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(guardTimer);
+        if (activeUtterance === utt) activeUtterance = null;
+        resolve(val);
+      };
       const utt = new SpeechSynthesisUtterance(text);
-      utt.lang = lang;
+      activeUtterance = utt;
+      utt.lang = voice.lang || lang;
       utt.voice = voice;
-      utt.onend = () => resolve({ spoken: true });
-      utt.onerror = (e) => resolve({ spoken: false, reason: e?.error || "error" });
-      window.speechSynthesis.speak(utt);
+      utt.onend = () => done({ spoken: true });
+      utt.onerror = (e) => {
+        const err = e?.error || "error";
+        if (err === "canceled" || err === "interrupted") {
+          done({ spoken: false, reason: "cancelled" });
+        } else {
+          done({ spoken: false, reason: "speech-error" });
+        }
+      };
+      const guardMs = Math.max(5000, text.length * 140);
+      const guardTimer = setTimeout(() => done({ spoken: true }), guardMs);
+      try {
+        if (window.speechSynthesis.paused) window.speechSynthesis.resume();
+        window.speechSynthesis.speak(utt);
+      } catch {
+        done({ spoken: false, reason: "speech-error" });
+      }
     });
+    if (res.spoken || res.reason === "cancelled") return res;
   }
 
-  // Browser has no matching voice: try Gemini TTS via /api/tts
+  // Browser has no matching voice (or speechSynthesis errored): try Gemini TTS via /api/tts
   try {
     ttsAbortController = new AbortController();
     const res = await fetch("/api/tts", {
@@ -577,7 +602,10 @@ function stopReadAloud() {
     currentAudio = null;
   }
   if (currentAudioUrl) { URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = null; }
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  activeUtterance = null;
+  if ("speechSynthesis" in window && (window.speechSynthesis.speaking || window.speechSynthesis.pending)) {
+    window.speechSynthesis.cancel();
+  }
   ["read-aloud-btn", "read-aloud-b-btn"].forEach((id) => {
     const el = $(id);
     if (el) el.disabled = false;
@@ -606,15 +634,6 @@ async function startReadAloudSentences(sentences, lang, ids) {
 
   const speechLang = SPEECH_LANG[lang] ?? "en";
 
-  if ("speechSynthesis" in window && !window.speechSynthesis.getVoices().length) {
-    await new Promise((r) => {
-      const done = () => r();
-      window.speechSynthesis.addEventListener("voiceschanged", done, { once: true });
-      setTimeout(done, 250);
-    });
-  }
-  if (runId !== speechRunId) return;
-
   let captionsOnly = false;
   for (const sentence of sentences) {
     if (runId !== speechRunId) return;
@@ -623,7 +642,7 @@ async function startReadAloudSentences(sentences, lang, ids) {
     if (!captionsOnly) {
       const res = await speak(sentence, speechLang);
       if (runId !== speechRunId) return;
-      if (!res.spoken && res.reason === "no-voice") {
+      if (!res.spoken && res.reason !== "cancelled") {
         captionsOnly = true;
         if (voiceNotice) {
           voiceNotice.textContent = t(lang, "noVoiceMsg");
@@ -1430,6 +1449,10 @@ function init() {
   document.querySelectorAll("[data-icon]").forEach((el) => {
     el.innerHTML = icon(el.getAttribute("data-icon"), { size: 22 });
   });
+
+  if ("speechSynthesis" in window) {
+    window.speechSynthesis.getVoices();
+  }
 
   applyLang(state.lang);
   setLevel(state.level);
