@@ -127,6 +127,7 @@ export const LANGS = {
     askBtn: "Ask",
     askLoading: "Checking the letter…",
     askEmpty: "Please type a question first.",
+    replayIntro: "Replay intro",
   },
   ms: {
     htmlLang: "ms",
@@ -248,6 +249,7 @@ export const LANGS = {
     askBtn: "Tanya",
     askLoading: "Menyemak surat…",
     askEmpty: "Sila taip soalan dahulu.",
+    replayIntro: "Main semula pengenalan",
   },
   zh: {
     htmlLang: "zh-Hans",
@@ -369,6 +371,7 @@ export const LANGS = {
     askBtn: "提问",
     askLoading: "正在查看信件内容……",
     askEmpty: "请先输入问题。",
+    replayIntro: "重播介绍",
   },
   ta: {
     htmlLang: "ta",
@@ -490,6 +493,7 @@ export const LANGS = {
     askBtn: "கேள்",
     askLoading: "கடிதத்தைச் சரிபார்க்கிறோம்…",
     askEmpty: "முதலில் ஒரு கேள்வியை உள்ளிடவும்.",
+    replayIntro: "அறிமுகத்தை மீண்டும் இயக்கு",
   },
 };
 

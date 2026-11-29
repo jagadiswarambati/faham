@@ -13,8 +13,12 @@
     "save-samples": "node scripts/save-samples.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.0",
+    "@fontsource-variable/inter": "^5.3.0",
     "@google/genai": "^1.0.0",
     "dotenv": "^16.4.5",
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "gsap": "^3.15.1",
+    "lucide-static": "^1.84.0"
   }
 }

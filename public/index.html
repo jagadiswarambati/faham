@@ -144,7 +144,10 @@
       <p data-i18n="aboutWhat"></p>
       <p data-i18n="aboutPrivacy"></p>
       <p data-i18n="aboutLimits"></p>
-      <button id="about-close-btn" class="action-btn action-btn-secondary about-close-btn" type="button" data-i18n="closeAbout">Close</button>
+      <div class="about-actions">
+        <button id="replay-intro-btn" class="action-btn action-btn-secondary" type="button" data-i18n="replayIntro">Replay intro</button>
+        <button id="about-close-btn" class="action-btn action-btn-secondary about-close-btn" type="button" data-i18n="closeAbout">Close</button>
+      </div>
     </section>
 
     <!-- Footer -->
@@ -157,6 +160,7 @@
 
   </div><!-- /.app-wrap -->
 
+  <script src="vendor/gsap.min.js" defer></script>
   <script type="module" src="app.js"></script>
 </body>
 </html>

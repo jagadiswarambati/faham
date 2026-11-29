@@ -1,6 +1,7 @@
 /* app.js — Faham frontend logic (plain JS, ES module) */
 import { LANGS, t } from "./i18n.js";
 import { buildIcsContent } from "./ics.js";
+import { playIntro } from "./intro.js";
 
 /* ── State ── */
 const state = {
@@ -1202,6 +1203,10 @@ function init() {
       $("about-close-btn")?.click();
     }
   });
+  $("replay-intro-btn")?.addEventListener("click", () => {
+    $("about-close-btn")?.click();
+    playIntro({ force: true });
+  });
 
   $("toggle-large-text")?.addEventListener("click", () => {
     const next = !document.documentElement.classList.contains("large-text");
@@ -1220,6 +1225,7 @@ function init() {
   applyLang(state.lang);
   setLevel(state.level);
   updateSubmitBtn();
+  playIntro();
 }
 
 init();
