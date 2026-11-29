@@ -70,10 +70,10 @@
 
           <!-- Hidden file inputs (outside buttons so labels work) -->
           <input id="file-input-camera" class="file-input-hidden" type="file"
-            accept="image/*" capture="environment"
+            accept="image/*" capture="environment" multiple
             aria-hidden="true" tabindex="-1" />
           <input id="file-input-upload" class="file-input-hidden" type="file"
-            accept="image/jpeg,image/png,image/webp,application/pdf"
+            accept="image/jpeg,image/png,image/webp,application/pdf" multiple
             aria-hidden="true" tabindex="-1" />
 
           <button id="btn-camera" class="input-btn" type="button">
@@ -103,12 +103,8 @@
           placeholder="Paste the letter text here…"
         ></textarea>
 
-        <!-- File preview -->
-        <div id="file-preview" class="file-preview" aria-live="polite">
-          <img id="preview-thumb" class="preview-thumb" alt="" aria-hidden="true" />
-          <span id="preview-name" class="preview-name"></span>
-          <button id="remove-btn" class="remove-btn" type="button" data-i18n="removeFile">Remove</button>
-        </div>
+        <!-- File previews (up to 3 pages) -->
+        <div id="file-preview-list" class="file-preview-list" aria-live="polite"></div>
 
         <!-- Status / error message -->
         <div id="status-msg" class="status-msg" aria-live="assertive" aria-atomic="true"></div>

@@ -10,9 +10,7 @@ const state = {
   level: "simple",
   inputMode: null,
   sampleId: null,
-  file: null,
-  imageBase64: null,
-  mimeType: null,
+  images: [], // up to 3: { name, file, base64, mimeType, objectUrl }
   text: "",
   loading: false,
   abortController: null,
@@ -20,10 +18,11 @@ const state = {
 
 /* ── Helpers ── */
 const $ = (id) => document.getElementById(id);
-const MAX_SIDE = 1600;
-const JPEG_Q = 0.85;
-const MAX_BODY_BYTES = 4_300_000;
+const MAX_SIDE = 1400;
+const JPEG_Q = 0.8;
+const MAX_JSON_BYTES = 3_500_000;
 const MAX_PDF_BYTES = 3 * 1024 * 1024;
+const MAX_IMAGES = 3;
 const SPEECH_LANG = { en: "en", ms: "ms-MY", zh: "zh-CN", ta: "ta-IN" };
 const SS_LARGE_TEXT = "faham_large_text";
 const SS_HIGH_CONTRAST = "faham_high_contrast";
@@ -72,8 +71,8 @@ function esc(str) {
     .replace(/"/g, "&quot;");
 }
 
-/* Downscale an image File to max 1600px JPEG and return base64 (no data: prefix) */
-function downscaleImage(file) {
+/* Downscale an image File to max 1400px JPEG and return base64 (no data: prefix) */
+function downscaleImage(file, quality = JPEG_Q) {
   return new Promise((resolve, reject) => {
     const url = URL.createObjectURL(file);
     const img = new Image();
@@ -98,7 +97,7 @@ function downscaleImage(file) {
           reader.readAsDataURL(blob);
         },
         "image/jpeg",
-        JPEG_Q
+        quality
       );
     };
     img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Image load failed")); };
@@ -175,32 +174,77 @@ function clearStatus() {
 }
 
 function updateSubmitBtn() {
-  const hasInput = state.imageBase64 || state.text.trim();
+  const hasInput = state.images.length > 0 || state.text.trim();
   $("submit-btn").disabled = !hasInput || state.loading;
 }
 
-function showFilePreview(name, objectUrl) {
-  const preview = $("file-preview");
-  const thumb = $("preview-thumb");
-  $("preview-name").textContent = name;
-  if (objectUrl) { thumb.src = objectUrl; thumb.classList.add("visible"); }
-  else { thumb.src = ""; thumb.classList.remove("visible"); }
-  preview.classList.add("visible");
+function renderFilePreviews() {
+  const list = $("file-preview-list");
+  if (!list) return;
+  list.innerHTML = "";
+  if (!state.images.length) {
+    list.classList.remove("visible");
+    return;
+  }
+  list.classList.add("visible");
+  const lang = state.lang;
+  state.images.forEach((item, idx) => {
+    const row = document.createElement("div");
+    row.className = "file-preview-item";
+    const thumbHtml = item.objectUrl
+      ? `<img class="preview-thumb visible" src="${item.objectUrl}" alt="" aria-hidden="true" />`
+      : "";
+    row.innerHTML = `
+      <span class="file-page-badge" aria-hidden="true">${idx + 1}</span>
+      ${thumbHtml}
+      <span class="preview-name">${esc(item.name)}</span>
+      <div class="file-preview-actions">
+        ${state.images.length > 1 ? `
+          <button class="order-btn" type="button" data-move="-1" data-idx="${idx}"
+            aria-label="${esc(t(lang, "moveLeft"))} (${idx + 1})" ${idx === 0 ? "disabled" : ""}>←</button>
+          <button class="order-btn" type="button" data-move="1" data-idx="${idx}"
+            aria-label="${esc(t(lang, "moveRight"))} (${idx + 1})" ${idx === state.images.length - 1 ? "disabled" : ""}>→</button>
+        ` : ""}
+        <button class="remove-btn" type="button" data-remove="${idx}"
+          aria-label="${esc(t(lang, "removeFile"))} ${idx + 1}">${esc(t(lang, "removeFile"))}</button>
+      </div>`;
+    list.appendChild(row);
+  });
+
+  list.querySelectorAll("[data-move]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      const dir = Number(btn.dataset.move);
+      const target = idx + dir;
+      if (target < 0 || target >= state.images.length) return;
+      state.sampleId = null;
+      const tmp = state.images[idx];
+      state.images[idx] = state.images[target];
+      state.images[target] = tmp;
+      renderFilePreviews();
+    });
+  });
+
+  list.querySelectorAll("[data-remove]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.remove);
+      const removed = state.images.splice(idx, 1)[0];
+      if (removed?.objectUrl) URL.revokeObjectURL(removed.objectUrl);
+      state.sampleId = null;
+      renderFilePreviews();
+      updateSubmitBtn();
+    });
+  });
 }
 
 function clearFilePreview() {
-  $("file-preview").classList.remove("visible");
-  const thumb = $("preview-thumb");
-  if (thumb.src) URL.revokeObjectURL(thumb.src);
-  thumb.src = "";
-  thumb.classList.remove("visible");
+  state.images.forEach((im) => { if (im.objectUrl) URL.revokeObjectURL(im.objectUrl); });
+  state.images = [];
+  renderFilePreviews();
 }
 
 function resetInput() {
   state.sampleId = null;
-  state.file = null;
-  state.imageBase64 = null;
-  state.mimeType = null;
   state.text = "";
   state.inputMode = null;
   $("textarea-paste").value = "";
@@ -663,11 +707,20 @@ function renderSectionB(data, lang) {
       </section>`
     : "";
 
+  const hasSenderInfo = Boolean(data.sender?.name || data.sender?.claimed_contact);
   const howToVerifyHtml = `
     <section class="result-section" aria-labelledby="verify-heading">
       <h3 id="verify-heading" class="result-section-heading">${esc(t(lang, "howToCheckHeading"))}</h3>
       ${auth.how_to_verify ? `<p class="verify-text">${esc(auth.how_to_verify)}</p>` : ""}
       <p class="verify-reminder">${esc(t(lang, "verifyReminder"))}</p>
+      ${hasSenderInfo ? `
+        <div class="verify-online-wrap">
+          <button id="verify-sender-btn" class="verify-online-btn" type="button">
+            <span aria-hidden="true">${icon("scan", { size: 18 })}</span>
+            <span>${esc(t(lang, "checkSenderOnline"))}</span>
+          </button>
+          <div id="verify-sender-result" class="verify-online-card" role="status" aria-live="polite"></div>
+        </div>` : ""}
     </section>`;
 
   const stepsHtml = data.action_plan?.length
@@ -940,6 +993,55 @@ function renderAskBox(lang) {
     </section>`;
 }
 
+async function checkSenderOnline(data, lang) {
+  const btn = $("verify-sender-btn");
+  const box = $("verify-sender-result");
+  if (!btn || !box || btn.disabled) return;
+
+  btn.disabled = true;
+  box.className = "verify-online-card visible";
+  box.textContent = t(lang, "checkingSender");
+
+  try {
+    const res = await fetch("/api/verify-sender", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        sender_name: data.sender?.name || "",
+        claimed_contact: data.sender?.claimed_contact || "",
+        doc_type: data.doc_type || "other",
+        language: lang,
+      }),
+    });
+    let json = null;
+    try { json = await res.json(); } catch {}
+
+    if (!res.ok) {
+      box.className = "verify-online-card error visible";
+      box.textContent = res.status === 429
+        ? t(lang, "busy429")
+        : (json?.error?.message || t(lang, "server5xx"));
+      return;
+    }
+
+    const sourcesHtml = json?.sources?.length
+      ? `<p class="verify-sources-title">${esc(t(lang, "senderSources"))}</p>
+         <ul class="verify-sources-list">
+           ${json.sources.map((s) => `<li><a href="${esc(s.url)}" target="_blank" rel="noopener noreferrer">${esc(s.title)}</a></li>`).join("")}
+         </ul>`
+      : `<p class="verify-sources-title">${esc(t(lang, "noSourcesFound"))}</p>`;
+
+    box.className = "verify-online-card visible";
+    box.innerHTML = `<p>${esc(json?.summary || "")}</p>${sourcesHtml}`;
+    announceSR(json?.summary || "");
+  } catch {
+    box.className = "verify-online-card error visible";
+    box.textContent = t(lang, "networkError");
+  } finally {
+    btn.disabled = false;
+  }
+}
+
 async function handleAskSubmit(e) {
   e.preventDefault();
   if (!lastResultData) return;
@@ -1034,6 +1136,10 @@ function bindResultActions() {
     if (lastResultData) shareWithFamily(lastResultData, state.lang);
   });
 
+  $("verify-sender-btn")?.addEventListener("click", () => {
+    if (lastResultData) checkSenderOnline(lastResultData, state.lang);
+  });
+
   $("ask-form")?.addEventListener("submit", handleAskSubmit);
 
   document.querySelectorAll(".action-step-check").forEach((cb) => {
@@ -1075,38 +1181,69 @@ function bindResultActions() {
   });
 }
 
-/* ── File handling ── */
-async function handleFile(file) {
-  clearStatus();
-  const isImage = file.type.startsWith("image/");
-  const isPdf = file.type === "application/pdf";
+/* ── File handling (up to 3 images, total JSON <= ~3.5 MB) ── */
+function estimatePayloadBytes(imgs) {
+  const payload = {
+    images: imgs.map((im) => ({ image_base64: im.base64, mime_type: im.mimeType })),
+    text: state.text.trim(),
+    language: state.lang,
+    level: state.level,
+    today: todayISO(),
+  };
+  return JSON.stringify(payload).length;
+}
 
-  if (!isImage && !isPdf) {
-    showStatus(t(state.lang, "unsupportedType"));
-    return;
-  }
-  if (isPdf) {
-    if (file.size > MAX_PDF_BYTES) { showStatus(t(state.lang, "pdfTooLarge")); return; }
-    try {
-      state.imageBase64 = await readFileAsBase64(file);
-      state.mimeType = "application/pdf";
-      state.file = file;
-      showFilePreview(file.name, null);
-      updateSubmitBtn();
-    } catch { showStatus(t(state.lang, "fileTooLarge")); }
-    return;
-  }
-  try {
-    const b64 = await downscaleImage(file);
-    if (Math.ceil((b64.length * 3) / 4) > MAX_BODY_BYTES - 10_000) {
-      showStatus(t(state.lang, "fileTooLarge")); return;
+async function ensurePayloadFits(imgs) {
+  if (estimatePayloadBytes(imgs) <= MAX_JSON_BYTES) return true;
+  for (const q of [0.65, 0.5, 0.38]) {
+    for (const im of imgs) {
+      if (im.mimeType !== "application/pdf" && im.file) {
+        im.base64 = await downscaleImage(im.file, q);
+      }
     }
-    state.imageBase64 = b64;
-    state.mimeType = "image/jpeg";
-    state.file = file;
-    showFilePreview(file.name, URL.createObjectURL(file));
-    updateSubmitBtn();
-  } catch { showStatus(t(state.lang, "fileTooLarge")); }
+    if (estimatePayloadBytes(imgs) <= MAX_JSON_BYTES) return true;
+  }
+  return false;
+}
+
+async function handleFiles(fileList) {
+  clearStatus();
+  const files = Array.from(fileList || []);
+  for (const file of files) {
+    if (state.images.length >= MAX_IMAGES) {
+      showStatus(t(state.lang, "maxImagesMsg"));
+      break;
+    }
+    const isImage = file.type.startsWith("image/");
+    const isPdf = file.type === "application/pdf";
+    if (!isImage && !isPdf) {
+      showStatus(t(state.lang, "unsupportedType"));
+      continue;
+    }
+    if (isPdf) {
+      if (file.size > MAX_PDF_BYTES) { showStatus(t(state.lang, "pdfTooLarge")); continue; }
+      try {
+        const b64 = await readFileAsBase64(file);
+        const candidate = [...state.images, { name: file.name, file, base64: b64, mimeType: "application/pdf", objectUrl: null }];
+        if (!(await ensurePayloadFits(candidate))) { showStatus(t(state.lang, "fileTooLarge")); continue; }
+        state.images = candidate;
+      } catch { showStatus(t(state.lang, "fileTooLarge")); }
+      continue;
+    }
+    try {
+      const b64 = await downscaleImage(file, JPEG_Q);
+      const objUrl = URL.createObjectURL(file);
+      const candidate = [...state.images, { name: file.name, file, base64: b64, mimeType: "image/jpeg", objectUrl: objUrl }];
+      if (!(await ensurePayloadFits(candidate))) {
+        URL.revokeObjectURL(objUrl);
+        showStatus(t(state.lang, "fileTooLarge"));
+        continue;
+      }
+      state.images = candidate;
+    } catch { showStatus(t(state.lang, "fileTooLarge")); }
+  }
+  renderFilePreviews();
+  updateSubmitBtn();
 }
 
 /* ── Submit ── */
@@ -1116,12 +1253,12 @@ async function handleSubmit() {
   hideResult();
 
   const text = state.text.trim();
-  if (!state.imageBase64 && !text) {
+  if (!state.images.length && !text) {
     showStatus(t(state.lang, "noInput")); return;
   }
 
   // Try pre-saved result for built-in samples first
-  if (state.sampleId) {
+  if (state.sampleId && state.images.length === 1) {
     try {
       const savedUrl = `/samples/results/${state.sampleId}-${state.lang}-${state.level}.json`;
       const savedRes = await fetch(savedUrl);
@@ -1149,7 +1286,9 @@ async function handleSubmit() {
 
   try {
     const body = { language: state.lang, level: state.level, today: todayISO() };
-    if (state.imageBase64) { body.image_base64 = state.imageBase64; body.mime_type = state.mimeType; }
+    if (state.images.length) {
+      body.images = state.images.map((im) => ({ image_base64: im.base64, mime_type: im.mimeType }));
+    }
     if (text) body.text = text;
 
     const res = await fetch("/api/analyze", {
@@ -1208,7 +1347,7 @@ async function loadSample(sampleId) {
     if (!res.ok) throw new Error("Sample not found");
     const blob = await res.blob();
     const file = new File([blob], `${sampleId}.png`, { type: "image/png" });
-    await handleFile(file);
+    await handleFiles([file]);
     state.sampleId = sampleId;
   } catch {
     showStatus(t(state.lang, "networkError"), "error", { retryable: false });
@@ -1225,11 +1364,11 @@ function init() {
     btn.addEventListener("click", () => setLevel(btn.dataset.level));
   });
 
-  $("btn-camera").addEventListener("click", () => { resetInput(); state.inputMode = "photo"; $("file-input-camera").click(); });
-  $("file-input-camera").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) handleFile(f); });
+  $("btn-camera").addEventListener("click", () => { state.sampleId = null; state.inputMode = "photo"; $("file-input-camera").click(); });
+  $("file-input-camera").addEventListener("change", (e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = ""; });
 
-  $("btn-upload").addEventListener("click", () => { resetInput(); state.inputMode = "upload"; $("file-input-upload").click(); });
-  $("file-input-upload").addEventListener("change", (e) => { const f = e.target.files[0]; if (f) handleFile(f); });
+  $("btn-upload").addEventListener("click", () => { state.sampleId = null; state.inputMode = "upload"; $("file-input-upload").click(); });
+  $("file-input-upload").addEventListener("change", (e) => { if (e.target.files?.length) handleFiles(e.target.files); e.target.value = ""; });
 
   $("btn-paste").addEventListener("click", () => {
     resetInput(); state.inputMode = "paste";
@@ -1238,8 +1377,7 @@ function init() {
     ta.focus();
   });
 
-  $("textarea-paste").addEventListener("input", (e) => { state.text = e.target.value; updateSubmitBtn(); });
-  $("remove-btn").addEventListener("click", () => { resetInput(); updateSubmitBtn(); });
+  $("textarea-paste").addEventListener("input", (e) => { state.sampleId = null; state.text = e.target.value; updateSubmitBtn(); });
   $("submit-btn").addEventListener("click", handleSubmit);
   $("cancel-btn").addEventListener("click", () => { if (state.abortController) state.abortController.abort(); });
 

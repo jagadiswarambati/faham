@@ -123,10 +123,43 @@ export default async function handler(req, res) {
   }
   const cleanText = typeof body.text === "string" ? body.text.trim() : "";
 
-  let cleanImageBase64 = "";
-  let mimeType = null;
+  const normalizedImages = [];
 
-  if (body.image_base64 !== undefined && body.image_base64 !== null && body.image_base64 !== "") {
+  if (body.images !== undefined && body.images !== null) {
+    if (!Array.isArray(body.images)) {
+      return sendError(res, 400, "INVALID_IMAGES", "Uploaded images must be a list.");
+    }
+    if (body.images.length > 3) {
+      return sendError(res, 400, "TOO_MANY_IMAGES", "You can upload up to 3 pages at a time.");
+    }
+    for (const item of body.images) {
+      if (!item || typeof item !== "object" || typeof item.image_base64 !== "string") {
+        return sendError(res, 400, "INVALID_IMAGE", "Uploaded image data is not valid.");
+      }
+      if (typeof item.mime_type !== "string" || !ALLOWED_MIME_TYPES.has(item.mime_type)) {
+        return sendError(
+          res,
+          400,
+          "UNSUPPORTED_FILE_TYPE",
+          "Please upload a JPEG, PNG, or WebP photo, a small PDF, or paste the letter text."
+        );
+      }
+      const cleaned = stripDataUrlPrefix(item.image_base64);
+      if (!isValidBase64(cleaned)) {
+        return sendError(res, 400, "INVALID_IMAGE", "Uploaded image data could not be decoded.");
+      }
+      const decodedBytes = Buffer.from(cleaned, "base64").length;
+      if (item.mime_type === "application/pdf" && decodedBytes > MAX_PDF_BYTES) {
+        return sendError(
+          res,
+          413,
+          "PDF_TOO_LARGE",
+          "This PDF is too large (limit 3 MB). Please take a photo of the page or paste the text instead."
+        );
+      }
+      normalizedImages.push({ image_base64: cleaned, mime_type: item.mime_type });
+    }
+  } else if (body.image_base64 !== undefined && body.image_base64 !== null && body.image_base64 !== "") {
     if (typeof body.image_base64 !== "string") {
       return sendError(res, 400, "INVALID_IMAGE", "Uploaded image data is not valid.");
     }
@@ -139,7 +172,7 @@ export default async function handler(req, res) {
       );
     }
 
-    cleanImageBase64 = stripDataUrlPrefix(body.image_base64);
+    const cleanImageBase64 = stripDataUrlPrefix(body.image_base64);
     if (!isValidBase64(cleanImageBase64)) {
       return sendError(res, 400, "INVALID_IMAGE", "Uploaded image data could not be decoded.");
     }
@@ -153,7 +186,7 @@ export default async function handler(req, res) {
         "This PDF is too large (limit 3 MB). Please take a photo of the page or paste the text instead."
       );
     }
-    mimeType = body.mime_type;
+    normalizedImages.push({ image_base64: cleanImageBase64, mime_type: body.mime_type });
   } else if (body.mime_type !== undefined && body.mime_type !== null && body.mime_type !== "") {
     if (typeof body.mime_type !== "string" || !ALLOWED_MIME_TYPES.has(body.mime_type)) {
       return sendError(
@@ -165,7 +198,7 @@ export default async function handler(req, res) {
     }
   }
 
-  if (!cleanImageBase64 && !cleanText) {
+  if (!normalizedImages.length && !cleanText) {
     return sendError(
       res,
       400,
@@ -176,8 +209,7 @@ export default async function handler(req, res) {
 
   try {
     const { data } = await analyzeDocument({
-      imageBase64: cleanImageBase64 || null,
-      mimeType,
+      images: normalizedImages,
       text: cleanText,
       language,
       level,

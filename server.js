@@ -6,6 +6,7 @@ import healthHandler from "./api/health.js";
 import analyzeHandler from "./api/analyze.js";
 import ttsHandler from "./api/tts.js";
 import askHandler from "./api/ask.js";
+import verifySenderHandler from "./api/verify-sender.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -20,6 +21,7 @@ app.all("/api/health", healthHandler);
 app.all("/api/analyze", analyzeHandler);
 app.all("/api/tts", ttsHandler);
 app.all("/api/ask", askHandler);
+app.all("/api/verify-sender", verifySenderHandler);
 
 app.use((err, req, res, next) => {
   if (err?.type === "entity.too.large") {
