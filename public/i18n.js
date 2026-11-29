@@ -119,6 +119,9 @@ export const LANGS = {
       message_or_sms: "Message or SMS",
       other: "Other",
     },
+    sendToFamily: "Send to my family",
+    explainedByFaham: "Explained by Faham",
+    familyCopied: "Message copied! You can paste it into WhatsApp or SMS.",
   },
   ms: {
     htmlLang: "ms",
@@ -232,6 +235,9 @@ export const LANGS = {
       message_or_sms: "Mesej atau SMS",
       other: "Lain-lain",
     },
+    sendToFamily: "Hantar kepada keluarga saya",
+    explainedByFaham: "Diterangkan oleh Faham",
+    familyCopied: "Mesej disalin! Anda boleh tampal dalam WhatsApp atau SMS.",
   },
   zh: {
     htmlLang: "zh-Hans",
@@ -345,6 +351,9 @@ export const LANGS = {
       message_or_sms: "短信或消息",
       other: "其他",
     },
+    sendToFamily: "发给家人",
+    explainedByFaham: "由 Faham 解读",
+    familyCopied: "消息已复制！您可以粘贴到 WhatsApp 或短信中发送。",
   },
   ta: {
     htmlLang: "ta",
@@ -458,6 +467,9 @@ export const LANGS = {
       message_or_sms: "செய்தி அல்லது SMS",
       other: "மற்றவை",
     },
+    sendToFamily: "என் குடும்பத்திற்கு அனுப்பு",
+    explainedByFaham: "Faham மூலம் விளக்கப்பட்டது",
+    familyCopied: "செய்தி நகலெடுக்கப்பட்டது! WhatsApp அல்லது SMS-இல் ஒட்டி அனுப்பலாம்.",
   },
 };
 

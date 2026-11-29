@@ -1111,6 +1111,36 @@ html.high-contrast .section-b {
 }
 .calendar-btn:hover { background: var(--primary-hover); }
 
+.family-share-wrap {
+  margin-top: 10px;
+}
+.family-share-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 12px 18px;
+  border: 2px solid var(--primary);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background var(--transition);
+}
+.family-share-btn:hover { background: var(--secondary); }
+.family-share-status {
+  margin-top: 8px;
+  font-size: .9rem;
+  color: var(--primary);
+  font-weight: 500;
+  display: none;
+}
+.family-share-status.visible { display: block; }
+
 /* ── Saved sample label, Retry button, About panel ── */
 .saved-sample-badge {
   display: inline-block;

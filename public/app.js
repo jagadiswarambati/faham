@@ -662,6 +662,13 @@ function renderSectionB(data, lang) {
               <span>${esc(t(lang, "addCalendar"))}</span>
             </button>
           </div>` : ""}
+        <div class="family-share-wrap">
+          <button id="send-family-btn" class="family-share-btn" type="button">
+            <span aria-hidden="true">💬</span>
+            <span>${esc(t(lang, "sendToFamily"))}</span>
+          </button>
+          <p id="family-share-status" class="family-share-status" role="status" aria-live="polite"></p>
+        </div>
       </section>`
     : "";
 
@@ -731,6 +738,65 @@ function downloadDeadlineIcs(data, lang) {
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
   announceSR(t(lang, "calendarAdded"));
+}
+
+function stripContactDetails(str) {
+  return String(str ?? "")
+    .replace(/https?:\/\/\S+/gi, "[link removed]")
+    .replace(/\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "[email removed]")
+    .replace(/(?:\+?\d[\d\s\-()]{6,}\d)/g, "[number removed]");
+}
+
+function buildFamilyShareText(data, lang) {
+  const lines = [];
+  if (data.summary_one_line) {
+    lines.push(stripContactDetails(data.summary_one_line.trim()));
+  }
+  const level = data.urgency?.level ?? "green";
+  const urgencyLabels = { green: t(lang, "urgencyGreen"), amber: t(lang, "urgencyAmber"), red: t(lang, "urgencyRed") };
+  const urgWord = urgencyLabels[level] ?? urgencyLabels.green;
+  const urgReason = data.urgency?.reason ? ` — ${stripContactDetails(data.urgency.reason)}` : "";
+  lines.push(`${urgWord}${urgReason}`);
+
+  if (data.deadline && (data.deadline.text || data.deadline.iso)) {
+    const dlText = data.deadline.text ?? data.deadline.iso;
+    const days = data.deadline.iso ? ` (${dueLabel(data.deadline.iso, lang)})` : "";
+    lines.push(`${t(lang, "deadlineLabel")}: ${dlText}${days}`);
+  }
+
+  const topSteps = (data.action_plan ?? []).slice(0, 2);
+  if (topSteps.length) {
+    lines.push(`${t(lang, "actionPlanHeading")}:`);
+    topSteps.forEach((item, i) => {
+      lines.push(`${i + 1}. ${stripContactDetails(item.step)}`);
+    });
+  }
+
+  lines.push(t(lang, "explainedByFaham"));
+  return lines.join("\n");
+}
+
+async function shareWithFamily(data, lang) {
+  const text = buildFamilyShareText(data, lang);
+  const waUrl = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  const win = window.open(waUrl, "_blank", "noopener,noreferrer");
+  if (win) return;
+
+  // Fallback to copy-to-clipboard if popup blocked or unavailable
+  const statusEl = $("family-share-status");
+  try {
+    await navigator.clipboard.writeText(text);
+    if (statusEl) {
+      statusEl.textContent = t(lang, "familyCopied");
+      statusEl.classList.add("visible");
+    }
+    announceSR(t(lang, "familyCopied"));
+  } catch {
+    if (statusEl) {
+      statusEl.textContent = text;
+      statusEl.classList.add("visible");
+    }
+  }
 }
 
 function renderUnreadable(data, lang) {
@@ -838,6 +904,10 @@ function bindResultActions() {
 
   $("add-calendar-btn")?.addEventListener("click", () => {
     if (lastResultData) downloadDeadlineIcs(lastResultData, state.lang);
+  });
+
+  $("send-family-btn")?.addEventListener("click", () => {
+    if (lastResultData) shareWithFamily(lastResultData, state.lang);
   });
 
   $("start-over-btn")?.addEventListener("click", () => {
