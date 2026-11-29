@@ -29,6 +29,9 @@ const SS_HIGH_CONTRAST = "faham_high_contrast";
 let speechRunId = 0;
 let captionTimer = null;
 let lastResultData = null;
+let currentAudio = null;
+let currentAudioUrl = null;
+let ttsAbortController = null;
 
 function prefersReducedMotion() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -392,26 +395,56 @@ function findMatchingVoice(speechLang) {
 
 /**
  * Single hook for speaking one text chunk in the given BCP-47 language.
- * Replace or wrap this function to plug in a cloud/custom TTS voice later.
+ * Uses browser speechSynthesis when a matching voice exists; otherwise calls /api/tts.
  */
-export function speak(text, lang) {
-  return new Promise((resolve) => {
-    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
-      resolve({ spoken: false, reason: "no-voice" });
-      return;
+export async function speak(text, lang) {
+  const voice = findMatchingVoice(lang);
+  if (voice && typeof SpeechSynthesisUtterance !== "undefined") {
+    return new Promise((resolve) => {
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = lang;
+      utt.voice = voice;
+      utt.onend = () => resolve({ spoken: true });
+      utt.onerror = (e) => resolve({ spoken: false, reason: e?.error || "error" });
+      window.speechSynthesis.speak(utt);
+    });
+  }
+
+  // Browser has no matching voice: try Gemini TTS via /api/tts
+  try {
+    ttsAbortController = new AbortController();
+    const res = await fetch("/api/tts", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text, language: lang }),
+      signal: ttsAbortController.signal,
+    });
+    if (!res.ok) {
+      return { spoken: false, reason: "no-voice" };
     }
-    const voice = findMatchingVoice(lang);
-    if (!voice) {
-      resolve({ spoken: false, reason: "no-voice" });
-      return;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    currentAudioUrl = url;
+    const audio = new Audio(url);
+    currentAudio = audio;
+
+    return await new Promise((resolve) => {
+      const cleanup = () => {
+        if (currentAudio === audio) currentAudio = null;
+        if (currentAudioUrl === url) { URL.revokeObjectURL(url); currentAudioUrl = null; }
+      };
+      audio.onended = () => { cleanup(); resolve({ spoken: true }); };
+      audio.onerror = () => { cleanup(); resolve({ spoken: false, reason: "no-voice" }); };
+      audio.play().catch(() => { cleanup(); resolve({ spoken: false, reason: "no-voice" }); });
+    });
+  } catch (err) {
+    if (err?.name === "AbortError") {
+      return { spoken: false, reason: "cancelled" };
     }
-    const utt = new SpeechSynthesisUtterance(text);
-    utt.lang = lang;
-    utt.voice = voice;
-    utt.onend = () => resolve({ spoken: true });
-    utt.onerror = (e) => resolve({ spoken: false, reason: e?.error || "error" });
-    window.speechSynthesis.speak(utt);
-  });
+    return { spoken: false, reason: "no-voice" };
+  } finally {
+    ttsAbortController = null;
+  }
 }
 window.speak = speak;
 
@@ -462,6 +495,13 @@ function buildReadAloudSentences(data, lang) {
 function stopReadAloud() {
   speechRunId++;
   if (captionTimer) { clearTimeout(captionTimer); captionTimer = null; }
+  if (ttsAbortController) { ttsAbortController.abort(); ttsAbortController = null; }
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.src = "";
+    currentAudio = null;
+  }
+  if (currentAudioUrl) { URL.revokeObjectURL(currentAudioUrl); currentAudioUrl = null; }
   if ("speechSynthesis" in window) window.speechSynthesis.cancel();
   ["read-aloud-btn", "read-aloud-b-btn"].forEach((id) => {
     const el = $(id);
