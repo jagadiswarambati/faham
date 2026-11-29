@@ -1,5 +1,6 @@
 /* app.js — Faham frontend logic (plain JS, ES module) */
 import { LANGS, t } from "./i18n.js";
+import { buildIcsContent } from "./ics.js";
 
 /* ── State ── */
 const state = {
@@ -20,6 +21,28 @@ const MAX_SIDE = 1600;
 const JPEG_Q = 0.85;
 const MAX_BODY_BYTES = 4_300_000;
 const MAX_PDF_BYTES = 3 * 1024 * 1024;
+const SPEECH_LANG = { en: "en", ms: "ms-MY", zh: "zh-CN", ta: "ta-IN" };
+const SS_LARGE_TEXT = "faham_large_text";
+const SS_HIGH_CONTRAST = "faham_high_contrast";
+
+let speechRunId = 0;
+let captionTimer = null;
+let lastResultData = null;
+
+function prefersReducedMotion() {
+  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+}
+
+function scrollToEl(el) {
+  el?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+}
+
+function announceSR(msg) {
+  const el = $("sr-status");
+  if (!el || !msg) return;
+  el.textContent = "";
+  setTimeout(() => { el.textContent = msg; }, 30);
+}
 
 function todayISO() {
   const d = new Date();
@@ -177,7 +200,23 @@ function setLoadingState(loading) {
   $("submit-btn").disabled = loading;
 }
 
+function applyLargeText(enabled, announce = false) {
+  document.documentElement.classList.toggle("large-text", enabled);
+  $("toggle-large-text")?.setAttribute("aria-pressed", String(enabled));
+  try { sessionStorage.setItem(SS_LARGE_TEXT, enabled ? "1" : "0"); } catch {}
+  if (announce) announceSR(t(state.lang, enabled ? "largeTextOn" : "largeTextOff"));
+}
+
+function applyHighContrast(enabled, announce = false) {
+  document.documentElement.classList.toggle("high-contrast", enabled);
+  $("toggle-high-contrast")?.setAttribute("aria-pressed", String(enabled));
+  try { sessionStorage.setItem(SS_HIGH_CONTRAST, enabled ? "1" : "0"); } catch {}
+  if (announce) announceSR(t(state.lang, enabled ? "highContrastOn" : "highContrastOff"));
+}
+
 function hideResult() {
+  stopReadAloud();
+  lastResultData = null;
   $("result-panel").classList.remove("visible");
   $("result-panel").innerHTML = "";
 }
@@ -319,10 +358,327 @@ function renderBottomActions(lang) {
     </div>`;
 }
 
+/* ── Read aloud (Web Speech API + single pluggable speak hook) ── */
+function findMatchingVoice(speechLang) {
+  if (!("speechSynthesis" in window)) return null;
+  const voices = window.speechSynthesis.getVoices();
+  if (!voices.length) return null;
+  const target = speechLang.toLowerCase();
+  const base = target.split("-")[0];
+  return (
+    voices.find((v) => v.lang.toLowerCase() === target) ||
+    voices.find((v) => v.lang.toLowerCase().startsWith(base + "-") || v.lang.toLowerCase() === base) ||
+    null
+  );
+}
+
+/**
+ * Single hook for speaking one text chunk in the given BCP-47 language.
+ * Replace or wrap this function to plug in a cloud/custom TTS voice later.
+ */
+export function speak(text, lang) {
+  return new Promise((resolve) => {
+    if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+      resolve({ spoken: false, reason: "no-voice" });
+      return;
+    }
+    const voice = findMatchingVoice(lang);
+    if (!voice) {
+      resolve({ spoken: false, reason: "no-voice" });
+      return;
+    }
+    const utt = new SpeechSynthesisUtterance(text);
+    utt.lang = lang;
+    utt.voice = voice;
+    utt.onend = () => resolve({ spoken: true });
+    utt.onerror = (e) => resolve({ spoken: false, reason: e?.error || "error" });
+    window.speechSynthesis.speak(utt);
+  });
+}
+window.speak = speak;
+
+function splitSentences(text) {
+  return String(text ?? "")
+    .split(/(?<=[.!?。！？।])\s+|\n+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+}
+
+function buildReadAloudSentences(data, lang) {
+  const out = [];
+  // 1. Urgency
+  const level = data.urgency?.level ?? "green";
+  const urgencyLabels = { green: t(lang, "urgencyGreen"), amber: t(lang, "urgencyAmber"), red: t(lang, "urgencyRed") };
+  const urgLine = [urgencyLabels[level] ?? urgencyLabels.green, data.urgency?.reason].filter(Boolean).join(". ");
+  if (urgLine) out.push(urgLine);
+
+  // 2. Summary
+  if (data.summary_one_line) out.push(data.summary_one_line.trim());
+
+  // 3. Explanation
+  out.push(...splitSentences(data.plain_explanation));
+
+  // 4. What they want
+  if (data.what_they_want?.length) {
+    out.push(`${t(lang, "whatTheyWant")}:`);
+    data.what_they_want.forEach((item) => { if (item?.trim()) out.push(item.trim()); });
+  }
+
+  // 5. Amount / deadline / days-left
+  const amount = data.amount;
+  if (amount && (amount.value !== null || amount.label)) {
+    const val = amount.value !== null ? `${amount.currency ?? ""} ${amount.value}`.trim() : "";
+    const lbl = amount.label ? ` (${amount.label})` : "";
+    out.push(`${t(lang, "amountLabel")}: ${val}${lbl}`.trim());
+  }
+  const dl = data.deadline;
+  if (dl) {
+    const dateText = dl.text ?? dl.iso ?? "";
+    const daysText = dl.iso ? dueLabel(dl.iso, lang) : "";
+    const dlLine = [dateText, daysText].filter(Boolean).join(". ");
+    if (dlLine) out.push(`${t(lang, "deadlineLabel")}: ${dlLine}`);
+  }
+  return out;
+}
+
+function stopReadAloud() {
+  speechRunId++;
+  if (captionTimer) { clearTimeout(captionTimer); captionTimer = null; }
+  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  ["read-aloud-btn", "read-aloud-b-btn"].forEach((id) => {
+    const el = $(id);
+    if (el) el.disabled = false;
+  });
+  ["stop-read-btn", "stop-read-b-btn"].forEach((id) => {
+    const el = $(id);
+    if (el) el.disabled = true;
+  });
+}
+
+async function startReadAloudSentences(sentences, lang, ids) {
+  stopReadAloud();
+  const runId = ++speechRunId;
+  if (!sentences.length) return;
+
+  const readBtn = $(ids.readBtn);
+  const stopBtn = $(ids.stopBtn);
+  const captionsBox = $(ids.captionsBox);
+  const captionsText = $(ids.captionsText);
+  const voiceNotice = $(ids.voiceNotice);
+
+  if (readBtn) readBtn.disabled = true;
+  if (stopBtn) stopBtn.disabled = false;
+  captionsBox?.classList.add("visible");
+  voiceNotice?.classList.remove("visible");
+
+  const speechLang = SPEECH_LANG[lang] ?? "en";
+
+  if ("speechSynthesis" in window && !window.speechSynthesis.getVoices().length) {
+    await new Promise((r) => {
+      const done = () => r();
+      window.speechSynthesis.addEventListener("voiceschanged", done, { once: true });
+      setTimeout(done, 250);
+    });
+  }
+  if (runId !== speechRunId) return;
+
+  let captionsOnly = false;
+  for (const sentence of sentences) {
+    if (runId !== speechRunId) return;
+    if (captionsText) captionsText.textContent = sentence;
+
+    if (!captionsOnly) {
+      const res = await speak(sentence, speechLang);
+      if (runId !== speechRunId) return;
+      if (!res.spoken && res.reason === "no-voice") {
+        captionsOnly = true;
+        if (voiceNotice) {
+          voiceNotice.textContent = t(lang, "noVoiceMsg");
+          voiceNotice.classList.add("visible");
+        }
+      }
+    }
+    if (captionsOnly) {
+      const delayMs = Math.min(6000, Math.max(2500, sentence.length * 60));
+      await new Promise((r) => { captionTimer = setTimeout(r, delayMs); });
+      if (runId !== speechRunId) return;
+    }
+  }
+
+  if (runId === speechRunId) {
+    if (readBtn) readBtn.disabled = false;
+    if (stopBtn) stopBtn.disabled = true;
+    announceSR(t(lang, "readingDone"));
+  }
+}
+
+function renderReadAloudBar(lang, prefix = "") {
+  const readId = prefix ? `read-aloud-${prefix}-btn` : "read-aloud-btn";
+  const stopId = prefix ? `stop-read-${prefix}-btn` : "stop-read-btn";
+  const noticeId = prefix ? `voice-notice-${prefix}` : "voice-notice";
+  const capBoxId = prefix ? `captions-box-${prefix}` : "captions-box";
+  const capTextId = prefix ? `captions-text-${prefix}` : "captions-text";
+  return `
+    <div class="read-aloud-bar">
+      <div class="read-aloud-controls">
+        <button id="${readId}" class="read-btn" type="button">
+          <span aria-hidden="true">🔊</span>
+          <span>${esc(t(lang, "readAloud"))}</span>
+        </button>
+        <button id="${stopId}" class="read-btn read-btn-stop" type="button" disabled>
+          <span aria-hidden="true">⏹</span>
+          <span>${esc(t(lang, "stopReading"))}</span>
+        </button>
+      </div>
+      <div id="${noticeId}" class="voice-notice" role="status" aria-live="polite"></div>
+      <div id="${capBoxId}" class="captions-box" aria-live="polite" aria-atomic="true">
+        <div class="captions-label">${esc(t(lang, "captionsLabel"))}</div>
+        <p id="${capTextId}" class="captions-text"></p>
+      </div>
+    </div>`;
+}
+
+/* ── Section B: Is it safe? What to do ── */
+const VERDICT_META = {
+  looks_consistent: { icon: "🛡️", key: "verdictLooksConsistent" },
+  verify_first: { icon: "⚠️", key: "verdictVerifyFirst" },
+  high_risk: { icon: "🚨", key: "verdictHighRisk" },
+};
+
+function renderSectionB(data, lang) {
+  const auth = data.authenticity ?? {};
+  const verdict = VERDICT_META[auth.verdict] ? auth.verdict : "verify_first";
+  const vMeta = VERDICT_META[verdict];
+  const verdictText = t(lang, vMeta.key);
+
+  const redFlagsHtml = auth.red_flags?.length
+    ? `<section class="result-section" aria-labelledby="red-flags-heading">
+        <h3 id="red-flags-heading" class="result-section-heading">${esc(t(lang, "redFlagsHeading"))}</h3>
+        <div class="red-flags-list">
+          ${auth.red_flags.map((rf) => `
+            <article class="red-flag-card">
+              <p class="red-flag-title">${esc(rf.flag)}</p>
+              <p class="red-flag-why">${esc(rf.why)}</p>
+              ${rf.quote ? `<blockquote class="red-flag-quote">“${esc(rf.quote)}”</blockquote>` : ""}
+            </article>`).join("")}
+        </div>
+      </section>`
+    : "";
+
+  const reassuringHtml = auth.reassuring_signs?.length
+    ? `<section class="result-section" aria-labelledby="reassuring-heading">
+        <h3 id="reassuring-heading" class="result-section-heading">${esc(t(lang, "reassuringHeading"))}</h3>
+        <ul class="reassuring-list">
+          ${auth.reassuring_signs.map((s) => `<li>${esc(s)}</li>`).join("")}
+        </ul>
+      </section>`
+    : "";
+
+  const howToVerifyHtml = `
+    <section class="result-section" aria-labelledby="verify-heading">
+      <h3 id="verify-heading" class="result-section-heading">${esc(t(lang, "howToCheckHeading"))}</h3>
+      ${auth.how_to_verify ? `<p class="verify-text">${esc(auth.how_to_verify)}</p>` : ""}
+      <p class="verify-reminder">${esc(t(lang, "verifyReminder"))}</p>
+    </section>`;
+
+  const stepsHtml = data.action_plan?.length
+    ? `<section class="result-section" aria-labelledby="action-plan-heading">
+        <h3 id="action-plan-heading" class="result-section-heading">${esc(t(lang, "actionPlanHeading"))}</h3>
+        <ol class="action-plan-list">
+          ${data.action_plan.map((item, i) => `
+            <li class="action-plan-item">
+              <label class="action-step-label">
+                <input class="action-step-check" type="checkbox" />
+                <span class="action-step-num">${i + 1}.</span>
+                <span class="action-step-body">
+                  <span class="action-step-title">${esc(item.step)}</span>
+                  ${item.detail ? `<span class="action-step-detail">${esc(item.detail)}</span>` : ""}
+                </span>
+              </label>
+            </li>`).join("")}
+        </ol>
+        ${data.deadline?.iso ? `
+          <div class="calendar-wrap">
+            <button id="add-calendar-btn" class="calendar-btn" type="button">
+              <span aria-hidden="true">📅</span>
+              <span>${esc(t(lang, "addCalendar"))}</span>
+            </button>
+          </div>` : ""}
+      </section>`
+    : "";
+
+  return `
+    <section class="section-b" aria-labelledby="section-b-heading">
+      <div class="section-b-header">
+        <h2 id="section-b-heading" class="section-b-heading">${esc(t(lang, "sectionBHeading"))}</h2>
+      </div>
+      <div class="verdict-banner verdict-${verdict}" role="status">
+        <span class="verdict-icon" aria-hidden="true">${vMeta.icon}</span>
+        <span>${esc(verdictText)}</span>
+      </div>
+      ${renderReadAloudBar(lang, "b")}
+      ${redFlagsHtml}
+      ${reassuringHtml}
+      ${howToVerifyHtml}
+      ${stepsHtml}
+    </section>`;
+}
+
+function buildSectionBSentences(data, lang) {
+  const out = [];
+  const auth = data.authenticity ?? {};
+  const vMeta = VERDICT_META[auth.verdict] ?? VERDICT_META.verify_first;
+  out.push(t(lang, vMeta.key));
+
+  if (auth.red_flags?.length) {
+    out.push(`${t(lang, "redFlagsHeading")}:`);
+    auth.red_flags.forEach((rf) => {
+      out.push([rf.flag, rf.why, rf.quote ? `"${rf.quote}"` : ""].filter(Boolean).join(". "));
+    });
+  }
+  if (auth.reassuring_signs?.length) {
+    out.push(`${t(lang, "reassuringHeading")}:`);
+    auth.reassuring_signs.forEach((s) => out.push(s));
+  }
+  out.push(`${t(lang, "howToCheckHeading")}:`);
+  if (auth.how_to_verify) out.push(auth.how_to_verify);
+  out.push(t(lang, "verifyReminder"));
+
+  if (data.action_plan?.length) {
+    out.push(`${t(lang, "actionPlanHeading")}:`);
+    data.action_plan.forEach((item, i) => {
+      out.push(`${i + 1}. ${[item.step, item.detail].filter(Boolean).join(". ")}`);
+    });
+  }
+  return out;
+}
+
+function downloadDeadlineIcs(data, lang) {
+  if (!data?.deadline?.iso) return;
+  const icsText = buildIcsContent({
+    summary: data.summary_one_line,
+    deadlineIso: data.deadline.iso,
+    whatTheyWant: data.what_they_want ?? [],
+    verifyReminder: t(lang, "verifyReminder"),
+    ambiguous: Boolean(data.deadline.ambiguous),
+    ambiguousNote: t(lang, "ambiguousCalendarNote"),
+  });
+  const blob = new Blob([icsText], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "faham-reminder.ics";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  announceSR(t(lang, "calendarAdded"));
+}
+
 function renderUnreadable(data, lang) {
   const note = esc(data.notes_for_user ?? "");
   return `
-    <div class="result-unreadable" role="alert">
+    <div class="result-unreadable" role="alert" tabindex="-1">
       <div class="urgency-banner urgency-green">
         <span class="urgency-icon" aria-hidden="true">📄</span>
         <strong class="urgency-label">${esc(t(lang, "unreadableHeading"))}</strong>
@@ -335,6 +691,7 @@ function renderUnreadable(data, lang) {
 
 function showResult(data) {
   const lang = state.lang;
+  lastResultData = data;
   const panel = $("result-panel");
   panel.innerHTML = "";
   panel.classList.add("visible");
@@ -342,8 +699,9 @@ function showResult(data) {
   if (!data.is_readable_document) {
     panel.innerHTML = renderUnreadable(data, lang);
     bindResultActions();
-    panel.scrollIntoView({ behavior: "smooth", block: "start" });
-    panel.querySelector("[role='alert']")?.focus();
+    scrollToEl(panel);
+    announceSR(t(lang, "unreadableHeading"));
+    setTimeout(() => panel.querySelector("[role='alert']")?.focus(), prefersReducedMotion() ? 0 : 350);
     return;
   }
 
@@ -362,6 +720,8 @@ function showResult(data) {
       ${renderDocMeta(data, lang)}
     </div>
 
+    ${renderReadAloudBar(lang)}
+
     <div class="result-explanation">${explanationParas}</div>
 
     ${renderWhatTheyWant(data.what_they_want, lang)}
@@ -369,32 +729,66 @@ function showResult(data) {
     ${renderIfIgnored(data.consequence_if_ignored, lang)}
     ${renderKeyTerms(data.key_terms, lang)}
     ${renderExtractedPreview(data.extracted_text_preview, lang)}
+    ${renderSectionB(data, lang)}
     ${renderBottomActions(lang)}
   `;
 
   bindResultActions();
 
   // Scroll and move focus to heading
-  panel.scrollIntoView({ behavior: "smooth", block: "start" });
+  scrollToEl(panel);
+  announceSR(t(lang, "analysisDone"));
   setTimeout(() => {
     const h = $("result-main-heading");
     if (h) h.focus();
-  }, 350);
+  }, prefersReducedMotion() ? 0 : 350);
 }
 
 function bindResultActions() {
+  $("read-aloud-btn")?.addEventListener("click", () => {
+    if (lastResultData) {
+      startReadAloudSentences(buildReadAloudSentences(lastResultData, state.lang), state.lang, {
+        readBtn: "read-aloud-btn",
+        stopBtn: "stop-read-btn",
+        captionsBox: "captions-box",
+        captionsText: "captions-text",
+        voiceNotice: "voice-notice",
+      });
+    }
+  });
+
+  $("stop-read-btn")?.addEventListener("click", stopReadAloud);
+
+  $("read-aloud-b-btn")?.addEventListener("click", () => {
+    if (lastResultData) {
+      startReadAloudSentences(buildSectionBSentences(lastResultData, state.lang), state.lang, {
+        readBtn: "read-aloud-b-btn",
+        stopBtn: "stop-read-b-btn",
+        captionsBox: "captions-box-b",
+        captionsText: "captions-text-b",
+        voiceNotice: "voice-notice-b",
+      });
+    }
+  });
+
+  $("stop-read-b-btn")?.addEventListener("click", stopReadAloud);
+
+  $("add-calendar-btn")?.addEventListener("click", () => {
+    if (lastResultData) downloadDeadlineIcs(lastResultData, state.lang);
+  });
+
   $("start-over-btn")?.addEventListener("click", () => {
     hideResult();
     resetInput();
-    $("input-section").scrollIntoView({ behavior: "smooth", block: "start" });
-    setTimeout(() => $("btn-camera")?.focus(), 350);
+    scrollToEl($("input-section"));
+    setTimeout(() => $("btn-camera")?.focus(), prefersReducedMotion() ? 0 : 350);
   });
 
   $("change-lang-btn")?.addEventListener("click", () => {
     hideResult();
-    // Scroll to language selector and focus first lang button
-    document.querySelector(".lang-row")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    setTimeout(() => document.querySelector(".lang-btn")?.focus(), 350);
+    const langRow = document.querySelector(".lang-row");
+    scrollToEl(langRow);
+    setTimeout(() => document.querySelector(".lang-btn")?.focus(), prefersReducedMotion() ? 0 : 350);
   });
 
   // Retake link scrolls back to form
@@ -402,8 +796,8 @@ function bindResultActions() {
     e.preventDefault();
     hideResult();
     resetInput();
-    $("input-section").scrollIntoView({ behavior: "smooth", block: "start" });
-    setTimeout(() => $("btn-camera")?.focus(), 350);
+    scrollToEl($("input-section"));
+    setTimeout(() => $("btn-camera")?.focus(), prefersReducedMotion() ? 0 : 350);
   });
 }
 
@@ -455,6 +849,7 @@ async function handleSubmit() {
   state.abortController = ctrl;
   setLoadingState(true);
   $("loading-text").textContent = t(state.lang, "reading");
+  announceSR(t(state.lang, "reading"));
 
   const timer = setTimeout(() => ctrl.abort("timeout"), 25_000);
   try {
@@ -541,6 +936,20 @@ function init() {
   $("sample-btn-1").addEventListener("click", () => loadSample("utility-reminder.txt"));
   $("sample-btn-2").addEventListener("click", () => loadSample("fine-notice.txt"));
   $("sample-btn-3").addEventListener("click", () => loadSample("scam-threat.txt"));
+
+  $("toggle-large-text")?.addEventListener("click", () => {
+    const next = !document.documentElement.classList.contains("large-text");
+    applyLargeText(next, true);
+  });
+  $("toggle-high-contrast")?.addEventListener("click", () => {
+    const next = !document.documentElement.classList.contains("high-contrast");
+    applyHighContrast(next, true);
+  });
+
+  try {
+    applyLargeText(sessionStorage.getItem(SS_LARGE_TEXT) === "1", false);
+    applyHighContrast(sessionStorage.getItem(SS_HIGH_CONTRAST) === "1", false);
+  } catch {}
 
   applyLang(state.lang);
   setLevel(state.level);
