@@ -10,7 +10,10 @@
 <body>
 
   <!-- Skip nav -->
-  <a class="skip-link" href="#main-form">Skip to main content</a>
+  <a class="skip-link" href="#main-form" data-i18n="skipLink">Skip to main content</a>
+
+  <!-- Live status announcer for screen readers -->
+  <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <div class="app-wrap">
 
@@ -19,6 +22,18 @@
       <h1 data-i18n="appName">Faham</h1>
       <p class="tagline" data-i18n="tagline">Understand any official letter in your own language.</p>
     </header>
+
+    <!-- Display accessibility toggles -->
+    <div class="a11y-bar" role="group" aria-label="Display settings" data-i18n-aria="a11yControlsLabel">
+      <button id="toggle-large-text" class="a11y-btn" type="button" aria-pressed="false">
+        <span aria-hidden="true">Aa</span>
+        <span data-i18n="largeText">Large text</span>
+      </button>
+      <button id="toggle-high-contrast" class="a11y-btn" type="button" aria-pressed="false">
+        <span aria-hidden="true">◐</span>
+        <span data-i18n="highContrast">High contrast</span>
+      </button>
+    </div>
 
     <!-- Language selector -->
     <section aria-labelledby="lang-label">
@@ -32,20 +47,20 @@
     </section>
 
     <!-- Input card -->
-    <main id="main-form">
+    <main id="main-form" tabindex="-1">
 
-      <section id="input-section" class="card" aria-label="Upload your letter">
+      <section id="input-section" class="card" aria-label="Upload your letter" data-i18n-aria="uploadSectionLabel">
 
         <!-- Input buttons -->
-        <div class="input-buttons" role="group" aria-label="Choose how to add your letter">
+        <div class="input-buttons" role="group" aria-label="Choose how to add your letter" data-i18n-aria="inputChoicesLabel">
 
           <!-- Hidden file inputs (outside buttons so labels work) -->
           <input id="file-input-camera" class="file-input-hidden" type="file"
             accept="image/*" capture="environment"
-            aria-label="Camera input" tabindex="-1" />
+            aria-hidden="true" tabindex="-1" />
           <input id="file-input-upload" class="file-input-hidden" type="file"
             accept="image/jpeg,image/png,image/webp,application/pdf"
-            aria-label="File upload input" tabindex="-1" />
+            aria-hidden="true" tabindex="-1" />
 
           <button id="btn-camera" class="input-btn" type="button">
             <span class="icon" aria-hidden="true">📷</span>
@@ -70,6 +85,7 @@
           rows="6"
           aria-label="Letter text"
           data-i18n="pasteHint"
+          data-i18n-aria="pasteAreaLabel"
           placeholder="Paste the letter text here…"
         ></textarea>
 
@@ -101,7 +117,7 @@
       </button>
 
       <!-- Loading panel -->
-      <section id="loading-panel" class="card loading-panel" aria-live="polite" aria-label="Loading">
+      <section id="loading-panel" class="card loading-panel" aria-live="polite" aria-label="Loading" data-i18n-aria="loadingLabel">
         <div class="spinner" role="status" aria-hidden="true"></div>
         <p id="loading-text" class="loading-text" data-i18n="reading">Reading your letter…</p>
         <button id="cancel-btn" class="cancel-btn" type="button" data-i18n="cancel">Cancel</button>
@@ -118,7 +134,7 @@
       </section>
 
       <!-- Result panel — filled dynamically by app.js -->
-      <section id="result-panel" class="result-panel" aria-label="Analysis result" aria-live="polite"></section>
+      <section id="result-panel" class="result-panel" aria-label="Analysis result" data-i18n-aria="resultLabel" aria-live="polite"></section>
 
     </main>
 

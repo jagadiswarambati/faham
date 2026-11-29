@@ -9,7 +9,8 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node --watch server.js",
-    "test:analyze": "node scripts/test-analyze.mjs"
+    "test:analyze": "node scripts/test-analyze.mjs",
+    "save-samples": "node scripts/save-samples.mjs"
   },
   "dependencies": {
     "@google/genai": "^1.0.0",
